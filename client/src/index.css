@@ -1,20 +1,20 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f4f6f8, #0b0c0e);
-  --surface: light-dark(white, #141518);
-  --card: light-dark(white, #202124);
-  --ink: light-dark(#17212b, #f1f2f4);
-  --blue: light-dark(#1f5eff, #6f9aff);
-  --icon: light-dark(#1f5eff, #e3e5e9);
+  --paper: light-dark(#f4f6f8, #0b1220);
+  --surface: light-dark(white, #111b2e);
+  --card: light-dark(white, #16233b);
+  --ink: light-dark(#17212b, #eef3fb);
+  --blue: light-dark(#1f5eff, #82a9ff);
+  --icon: light-dark(#1f5eff, #8fb3ff);
   --blue-fill: #1f5eff;
   --red: light-dark(#b42318, #ff8f86);
   --amber: light-dark(#b54708, #f0b060);
   --green: light-dark(#067647, #5ccb98);
-  --muted: light-dark(#596776, #a1a5ad);
-  --border: light-dark(#dce2e8, #282a2f);
-  --blue-wash: light-dark(#eaf0ff, #2a2c30);
-  --count-wash: light-dark(#e5eaf0, #26282d);
-  --chip: light-dark(#f4f6f8, #2a2c30);
+  --muted: light-dark(#596776, #a3b3cb);
+  --border: light-dark(#dce2e8, #263654);
+  --blue-wash: light-dark(#eaf0ff, #1f3a78);
+  --count-wash: light-dark(#e5eaf0, #20304e);
+  --chip: light-dark(#f4f6f8, #22324f);
   --speed: 250ms;
   font-family: Figtree, Arial, sans-serif;
   color: var(--ink);
@@ -173,8 +173,8 @@ h1.result br { display: none; }
   width: 56px;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid light-dark(#c1d2ff, #3a3d44);
-  background: light-dark(#e1eaff, #191b1f);
+  border: 1px solid light-dark(#c1d2ff, #3f62b5);
+  background: light-dark(#e1eaff, #1b3269);
   color: var(--icon);
   font-weight: 800;
   font-size: 1.28rem;
@@ -213,9 +213,9 @@ h2 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 800; }
   letter-spacing: 0;
 }
 .counts { display: flex; gap: 20px; font-size: .925rem; font-weight: 600; color: var(--muted); }
-.high { --tone: var(--red); --wash: light-dark(#fff0ee, #2a2c30); }
-.medium { --tone: var(--amber); --wash: light-dark(#fff4e4, #2a2c30); }
-.low { --tone: var(--green); --wash: light-dark(#e9f8f0, #2a2c30); }
+.high { --tone: var(--red); --wash: light-dark(#fff0ee, #4a1f2a); }
+.medium { --tone: var(--amber); --wash: light-dark(#fff4e4, #45310f); }
+.low { --tone: var(--green); --wash: light-dark(#e9f8f0, #113d30); }
 .counts span::before {
   content: '';
   width: 8px;
@@ -230,7 +230,7 @@ h2 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 800; }
   gap: 18px;
 }
 .card, .notice {
-  --border: light-dark(#dce2e8, #34363b);
+  --border: light-dark(#dce2e8, #2b3e60);
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: 16px;
@@ -286,7 +286,7 @@ h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; line-height:
   border-radius: 20px;
   padding: 5px 10px;
   background: var(--wash);
-  color: light-dark(var(--tone), var(--ink));
+  color: var(--tone);
   font-weight: 700;
   gap: 5px;
 }
@@ -298,17 +298,17 @@ a.guide:hover { text-decoration: underline; }
 .confirmation strong { flex: 1 1 100px; }
 .confirmation button { padding: 8px 10px; min-height: 36px; font-size: .9rem; }
 .confirmation .error { width: 100%; }
-.faded:not(:hover, :focus-within) { background: light-dark(#fafbfc, #202124); }
+.faded:not(:hover, :focus-within) { background: light-dark(#fafbfc, #121d31); }
 .dark {
-  --muted: light-dark(#c1ccda, #59616d);
-  --border: light-dark(#3a4756, #d3d6dc);
-  --chip: light-dark(#2c3946, #dfe1e6);
-  --blue: light-dark(#a7c2ff, #1f5eff);
-  --blue-wash: light-dark(#334152, #dfe1e6);
-  --icon: light-dark(#a7c2ff, #17212b);
-  --red: light-dark(#ffa89f, #b42318);
-  color: light-dark(white, #17212b);
-  background: light-dark(#17212b, #f4f5f6);
+  --muted: light-dark(#c1ccda, #e3bcc3);
+  --border: light-dark(#3a4756, #7d3341);
+  --chip: light-dark(#2c3946, #5c2431);
+  --blue: #a7c2ff;
+  --blue-wash: light-dark(#334152, #6b2937);
+  --icon: light-dark(#a7c2ff, #ffb9b1);
+  --red: #ffa89f;
+  color: white;
+  background: light-dark(#17212b, #3d1822);
 }
 .dark .high { --tone: light-dark(#ffa89f, white); --wash: light-dark(#472e33, #d92d20); color: var(--tone); }
 .dark .danger { background: #d92d20; }
@@ -334,7 +334,7 @@ input, textarea, .tag-input {
   display: block;
   width: 100%;
   background: var(--surface);
-  border: 1px solid light-dark(#bdc7d3, #5a5e67);
+  border: 1px solid light-dark(#bdc7d3, #5b71a0);
   padding: 10px 12px;
   border-radius: 8px;
   margin-top: 6px;

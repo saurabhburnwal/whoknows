@@ -125,7 +125,7 @@ export default function App() {
       <main className="wrap">
         <ProjectTabs projects={projects} current={current.name} all={all} disabled={removing}
           onSelect={showProject} onAll={() => showAllProjects()} />
-        <Headline people={rankPeople(current.systems)} away={away} uncovered={uncovered} projects={gapProjects}
+        <Headline scope={all ? 'all' : `project:${projectKey(current.name)}`} people={rankPeople(current.systems)} away={away} uncovered={uncovered} projects={gapProjects}
           onPick={name => setSelected(away.includes(name) ? away.filter(p => p !== name) : [...away, name])} />
         <LeavePanel systems={systems} onShow={(names, project) => {
           showProject(project);

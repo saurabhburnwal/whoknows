@@ -12,6 +12,11 @@ export function rankPeople(systems) {
   return [...people.values()].sort((a, b) => b.alone - a.alone);
 }
 
-export function visiblePeople(ranked, away, limit) {
+export function matches(name, query) {
+  return name.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+export function visiblePeople(ranked, away, limit, query = '') {
+  if (query.trim()) return ranked.filter(({ name }) => matches(name, query) || away.includes(name));
   return ranked.filter(({ name }, index) => index < limit || away.includes(name));
 }

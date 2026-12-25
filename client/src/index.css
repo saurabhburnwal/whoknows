@@ -179,7 +179,12 @@ h1.result br { display: none; }
   color: white;
 }
 
-.picker .more { align-self: center; color: var(--blue); min-width: 0; padding: 8px; }
+.people-tools { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+.people-tools .more { flex: none; color: var(--blue); padding: 8px; min-height: 40px; }
+.people-search { position: relative; width: 230px; color: var(--muted); }
+.people-search svg { position: absolute; left: 12px; top: 12px; }
+.people-search input { margin: 0; min-height: 40px; padding: 7px 10px 7px 37px; background: white; color: var(--ink); }
+.no-match { color: var(--muted); padding: 14px 0; }
 
 .summary { margin-bottom: 17px; flex-wrap: wrap; gap: 10px 20px; }
 .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-left: auto; }

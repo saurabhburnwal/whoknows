@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { findGaps, formatDates, gapText, localDay, upcomingLeaves } from '../src/utils/leave.js';
+import { alertKeys, findGaps, formatDates, gapText, localDay, upcomingLeaves } from '../src/utils/leave.js';
 
 const today = '2026-12-28';
 const systems = [
@@ -82,6 +82,15 @@ test('the same system name in different projects stays separate', () => {
   const gaps = findGaps([systems[0], other], [priya], today);
   assert.deepEqual(gaps.map(gap => gap.project), ['Shop', 'Accounts']);
   assert.notEqual(gaps[0].key, gaps[1].key);
+});
+
+test('a gap alerts again when another system loses cover, but not when one gets cover', () => {
+  const [before] = findGaps(systems.slice(0, 1), [priya], today);
+  const [after] = findGaps(systems, [priya], today);
+  assert.equal(before.key, after.key);
+  const isNew = (gap, known) => alertKeys(gap).some(key => !alertKeys(known).includes(key));
+  assert.equal(isNew(after, before), true);
+  assert.equal(isNew(before, after), false);
 });
 
 test('formats a single date, a range, a year boundary and gap headlines', () => {

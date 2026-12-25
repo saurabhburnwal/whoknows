@@ -30,10 +30,10 @@ async function exercise(page) {
   const dialog = page.getByRole('dialog', { name: 'Add system' });
   const field = dialog.getByLabel('Name', { exact: true });
 
-  async function submit(name, people) {
+  async function submit(name, people, inProject = project) {
     await button('Add system', page.getByRole('banner')).click();
     await field.fill(name);
-    await dialog.getByLabel('Project').fill(project);
+    await dialog.getByLabel('Project').fill(inProject);
     const person = dialog.getByLabel('People');
     for (const who of people) {
       await person.fill(who);
@@ -129,6 +129,11 @@ async function exercise(page) {
   await leave.getByText('Priya, 4–6 Jan: nobody can fix Reports.').waitFor();
   assert.ok((await page.evaluate(() => window.sentNotifications)).includes('Priya, 4–6 Jan: nobody can fix Reports.'));
   console.log('PASS Leave from another person sends an alert without a reload');
+
+  await submit('Audit', ['Priya'], secondProject);
+  await leave.getByText('Priya, 4–6 Jan: nobody can fix Audit or Reports.').waitFor();
+  assert.ok((await page.evaluate(() => window.sentNotifications)).includes('Priya, 4–6 Jan: nobody can fix Audit or Reports.'));
+  console.log('PASS A known gap alerts again when it affects another system');
 
   // The browser test must not depend on GitHub, so only this reply is fake. Saving is real.
   await page.route('**/api/import/preview', route => route.fulfill({

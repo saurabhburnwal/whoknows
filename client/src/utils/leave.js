@@ -66,6 +66,11 @@ export function findGaps(systems, leaves, today = localDay()) {
   return gaps.sort(byDate);
 }
 
+// One key per system, so a gap is announced again when it leaves another system without cover.
+export function alertKeys({ key, uncovered }) {
+  return uncovered.map(name => JSON.stringify([key, name]));
+}
+
 export function formatDates(from, to) {
   // Intl includes years across New Year and may add thin spaces around the dash.
   const sameMonth = from.slice(0, 7) === to.slice(0, 7);

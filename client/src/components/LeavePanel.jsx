@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client.js';
-import { findGaps, formatDates, gapText, localDay, upcomingLeaves } from '../utils/leave.js';
+import { alertKeys, findGaps, formatDates, gapText, localDay, upcomingLeaves } from '../utils/leave.js';
 import Icon from './Icon.jsx';
 import LeaveDialog from './LeaveDialog.jsx';
 import '../leave.css';
@@ -83,13 +83,14 @@ export default function LeavePanel({ systems, onShow }) {
     if (!systems.length || !leaves) return;
     const known = seen.current;
     // Forget gaps that are gone, so a gap that comes back is announced again.
-    seen.current = new Set(gaps.map(gap => gap.key));
+    seen.current = new Set(gaps.flatMap(alertKeys));
     // Gaps that were there when the page opened are already on the screen.
     if (!known || permission !== 'granted') return;
     for (const gap of gaps) {
-      if (known.has(gap.key)) continue;
+      const keys = alertKeys(gap);
+      if (keys.every(key => known.has(key))) continue;
       try {
-        new Notification('Planned leave causes a gap', { body: gapText(gap), tag: gap.key });
+        new Notification('Planned leave causes a gap', { body: gapText(gap), tag: keys.join() });
       } catch {
         // Some mobile browsers only support notifications from a service worker.
       }

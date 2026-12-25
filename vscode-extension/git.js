@@ -6,6 +6,20 @@ const { promisify } = require('node:util');
 
 const run = promisify(execFile);
 
+async function githubProject(options) {
+  try {
+    const { stdout } = await run('git', ['config', '--get', 'remote.origin.url'], options);
+    // Convert Git's short SSH form to a URL. Only inspect the host and path.
+    const remote = stdout.trim().replace(/^(?:[^@/:]+@)?github\.com:/i, 'ssh://github.com/');
+    const url = new URL(remote);
+    if (!['https:', 'ssh:'].includes(url.protocol) || url.hostname !== 'github.com') return;
+    const project = url.pathname.replace(/\/$/, '').replace(/\.git$/i, '').slice(1);
+    if (/^[a-z0-9-]+\/[a-z0-9._-]+$/i.test(project)) return project;
+  } catch {
+    // Local repositories may have no origin or a non-URL remote.
+  }
+}
+
 async function readFolder(filePath, signal) {
   const options = {
     cwd: path.dirname(filePath),
@@ -23,7 +37,7 @@ async function readFolder(filePath, signal) {
     'log', '--max-count=100', '--format=%an', '--no-notes', '--no-show-signature', '--', '.',
   ], options);
   return {
-    repository: path.basename(root),
+    repository: await githubProject(options) || path.basename(root),
     folder: prefix.replace(/\/$/, '') || '.',
     authors: log.stdout.split(/\r?\n/).filter(Boolean),
   };

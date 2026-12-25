@@ -81,6 +81,10 @@ function encodePath(path) {
   return path.split('/').map(encodeURIComponent).join('/');
 }
 
+function limitedName(value) {
+  return value.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
+}
+
 async function previewFolder(repo, branch, folder, readme) {
   const query = new URLSearchParams({ path: folder, per_page: '100', sha: branch });
   const history = await github(`${repo}/commits?${query}`);
@@ -89,10 +93,10 @@ async function previewFolder(repo, branch, folder, readme) {
   const people = contributors(commits);
   if (!people.length) return null;
 
-  const name = folder.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
+  const name = limitedName(folder);
   if (!name) return null;
   return {
-    project: repo.split('/')[1].slice(0, 60),
+    project: limitedName(repo),
     name,
     description: commits.length === 1 ? 'Based on the last commit' : `Based on the last ${commits.length} commits`,
     people,

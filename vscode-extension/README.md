@@ -10,7 +10,8 @@ at least 10% of the remaining commits or at least 5 commits. The top author
 always qualifies.
 
 Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
-Only Save sends data. It sends the repository name as `project` and the relative
+Only Save sends data. It uses `owner/name` from a GitHub HTTPS or SSH `origin`
+as `project`, falling back to the repository folder name. It sends the relative
 folder path as `name` (up to 60 characters each), along with a description of
 the commit sample and the qualifying author names. Open launches the web app.
 Local analysis works without a running server.

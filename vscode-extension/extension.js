@@ -45,7 +45,7 @@ async function saveFolder({ repository, path, people, commits }) {
   url.search = '';
   const project = limitedName(repository);
   const name = limitedName(path);
-  const label = `${project}/${name}`;
+  const label = `${name} in ${project}`;
   const system = {
     project,
     name,

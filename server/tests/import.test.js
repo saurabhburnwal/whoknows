@@ -45,7 +45,7 @@ describe('POST /api/import/preview', () => {
       'https://api.github.com/repos/react/react/commits?path=lib&per_page=100&sha=main',
     ]);
     expect(res.body[0]).toMatchObject({
-      project: 'react', guideUrl: 'https://github.com/react/react/blob/main/lib/README.md',
+      project: 'react/react', guideUrl: 'https://github.com/react/react/blob/main/lib/README.md',
     });
   });
 
@@ -80,11 +80,11 @@ describe('POST /api/import/preview', () => {
     const res = await preview('https://github.com/team/project/');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { project: 'project', name: 'web app', people: ['Priya', 'Arjun'], risk: 'low', guideUrl: guide,
+      { project: 'team/project', name: 'web app', people: ['Priya', 'Arjun'], risk: 'low', guideUrl: guide,
         description: 'Based on the last 100 commits' },
-      { project: 'project', name: 'api', people: ['Priya'], risk: 'high', guideUrl: null,
+      { project: 'team/project', name: 'api', people: ['Priya'], risk: 'high', guideUrl: null,
         description: 'Based on the last commit' },
-      { project: 'project', name: 'docs', people: ['Priya', 'Arjun'], risk: 'medium', guideUrl: null,
+      { project: 'team/project', name: 'docs', people: ['Priya', 'Arjun'], risk: 'medium', guideUrl: null,
         description: 'Based on the last 100 commits' },
     ]);
     for (const [url, options] of fetch.mock.calls) {
@@ -146,7 +146,7 @@ describe('POST /api/import/preview', () => {
       .mockResolvedValueOnce(Response.json([commit('Sam')]));
     const res = await preview(repo);
     expect(res.body[0]).toMatchObject({
-      project: 'r'.repeat(60), name: 'f'.repeat(60),
+      project: repo.slice(0, 60), name: 'f'.repeat(60),
       guideUrl: `https://github.com/${repo}/blob/main/${path}/README.md`,
     });
     const url = new URL(fetch.mock.calls[2][0]);

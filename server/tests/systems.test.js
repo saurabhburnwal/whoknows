@@ -107,6 +107,12 @@ describe('systems API', () => {
     expect(remove).not.toHaveBeenCalled();
   });
 
+  it('decodes the slash in a GitHub project before deletion', async () => {
+    const remove = vi.spyOn(System.collection, 'deleteMany').mockResolvedValue({ deletedCount: 1 });
+    expect((await apiRequest('DELETE', '/api/projects/facebook%2Freact')).status).toBe(204);
+    expect(remove.mock.calls[0][0]).toEqual({ project: 'facebook/react' });
+  });
+
   it('deletes an exact project with case-insensitive collation and reports missing projects', async () => {
     const remove = vi.spyOn(System.collection, 'deleteMany')
       .mockResolvedValueOnce({ deletedCount: 2 }).mockResolvedValueOnce({ deletedCount: 0 });

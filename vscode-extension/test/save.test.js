@@ -6,7 +6,7 @@ const test = require('node:test');
 const { runInNewContext } = require('node:vm');
 
 // Run the registered command with a local history and a stand-in for the VS Code host.
-async function save(response, repository = 'whoknows', folder = 'server/src') {
+async function save(response, repository = 'owner/name', folder = 'server/src') {
   const result = {};
   let menu;
   const vscode = {
@@ -38,21 +38,26 @@ async function save(response, repository = 'whoknows', folder = 'server/src') {
   return result;
 }
 
-test('saves the project and path separately but shows the combined path', async () => {
+test('saves the project and path separately but names the folder first', async () => {
   const { body, info } = await save(Response.json({}, { status: 201 }));
   assert.deepEqual(body, {
-    project: 'whoknows', name: 'server/src', people: ['Sam', 'Lee'],
+    project: 'owner/name', name: 'server/src', people: ['Sam', 'Lee'],
     description: 'Based on the last 2 local Git commits',
   });
-  assert.equal(info, 'Saved whoknows/server/src to WhoKnows.');
+  assert.equal(info, 'Saved server/src in owner/name to WhoKnows.');
   const { body: long } = await save(Response.json({}, { status: 201 }), 'r'.repeat(80), 'x'.repeat(80));
   assert.equal(long.project, 'r'.repeat(60));
   assert.equal(long.name, 'x'.repeat(60));
 });
 
+test('keeps the repository in the duplicate message for a nested folder', async () => {
+  const { info } = await save(new Response(null, { status: 409 }));
+  assert.equal(info, 'server/src in owner/name is already saved in WhoKnows.');
+});
+
 test('keeps the repository in the duplicate message for a root folder', async () => {
   const { info } = await save(new Response(null, { status: 409 }), 'whoknows', '.');
-  assert.equal(info, 'whoknows/. is already saved in WhoKnows.');
+  assert.equal(info, '. in whoknows is already saved in WhoKnows.');
 });
 
 test('does not split a character at the API length limit', async () => {

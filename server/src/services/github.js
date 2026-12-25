@@ -75,7 +75,7 @@ function contributors(commits) {
   const people = [...authors.values()].sort((a, b) => b.count - a.count);
   // If nobody reaches the limit, keep everyone who shares the top count. Picking one would be a guess.
   return people.filter(({ count }) => count === people[0].count || count * 10 >= total || count >= 5)
-    .map(({ name, count }) => ({ name, share: Math.round(count / total * 100) }));
+    .map(({ name, count }) => ({ name, share: Math.round(count * 100 / total) }));
 }
 
 function encodePath(path) {

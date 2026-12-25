@@ -114,6 +114,11 @@ describe('POST /api/import/preview', () => {
     expect((await preview()).body[0].people).toEqual(expected);
   });
 
+  it('rounds an exact half up', async () => {
+    repository([directory('src')], () => [...Array(23).fill(commit('A')), ...Array(17).fill(commit('B'))]);
+    expect((await preview()).body[0].shares).toEqual([58, 43]);
+  });
+
   it('excludes bots from the threshold and skips bot-only folders', async () => {
     const bots = [{ author: { type: 'Bot', login: 'ci' } }, commit('build[bot]')];
     repository([directory('web'), directory('generated')], folder => folder === 'web'

@@ -57,7 +57,6 @@ export default function App() {
   const all = allProjects && projects.length > 1;
   const current = all ? { all, name: 'All projects', systems } : activeProject(projects, project);
   const { cards, uncovered, away } = impact(current.systems, selected);
-  if (selected.length !== away.length) setSelected(away);
   const gaps = cards.filter(card => card.affected && !card.available.length);
   const gapProjects = new Set(gaps.map(card => projectKey(card.system.project))).size;
   // Across all projects, a manager only needs what depends on one person.

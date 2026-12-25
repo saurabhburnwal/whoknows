@@ -31,6 +31,7 @@ const systemSchema = new mongoose.Schema({
     type: [{
       type: String, cast: false, trim: true,
       required: [true, 'Names of people cannot be blank'],
+      maxlength: [100, 'Names of people can be at most 100 characters'],
     }],
     castNonArrays: false,
     required: [true, peopleRequired],
@@ -39,6 +40,7 @@ const systemSchema = new mongoose.Schema({
         validator: names => names.length > 0,
         message: peopleRequired,
       },
+      { validator: names => names.length <= 30, message: 'A system can have at most 30 people' },
       {
         validator: names => new Set(names.map(name => name?.toLowerCase())).size === names.length,
         message: 'People must have distinct names, ignoring case',

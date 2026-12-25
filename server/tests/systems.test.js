@@ -66,6 +66,8 @@ describe('systems API', () => {
     [{ people: ['Sam', 42] }, 'People must be a list of names'],
     [{ people: ['Sam', ' '] }, 'Names of people cannot be blank'],
     [{ people: [null] }, 'Names of people cannot be blank'],
+    [{ people: ['a'.repeat(101)] }, 'Names of people can be at most 100 characters'],
+    [{ people: Array.from({ length: 31 }, (_, i) => `Person ${i}`) }, 'A system can have at most 30 people'],
   ])('returns a plain message for %j', async (input, message) => {
     const response = await request('POST', '', { ...system, ...input });
     expect(response).toEqual({ status: 400, body: { error: { message } } });

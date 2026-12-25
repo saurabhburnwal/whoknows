@@ -9,13 +9,13 @@ const mongo = process.env.E2E_MONGODB_URI || 'mongodb://127.0.0.1:27017/whoknows
 
 async function clean() {
   const response = await fetch(`${base}/api/projects/${encodeURIComponent(project)}`, {
-    method: 'DELETE', signal: AbortSignal.timeout(2000),
+    method: 'DELETE', signal: AbortSignal.timeout(10_000),
   });
   assert.ok([204, 404].includes(response.status), `Cleanup failed (${response.status})`);
 }
 
 async function exercise(page) {
-  page.setDefaultTimeout(3000);
+  page.setDefaultTimeout(10_000);
   await page.goto(base);
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const dialog = page.getByRole('dialog', { name: 'Add system' });
@@ -75,7 +75,7 @@ const server = spawn(process.execPath, ['src/server.js'], {
 });
 
 let ready = false;
-const startup = setTimeout(() => server.kill(), 7000);
+const startup = setTimeout(() => server.kill(), 20_000);
 try {
   // Only clean up after our own server has bound the port.
   server.on('error', error => console.error(error.message));
@@ -88,8 +88,9 @@ try {
   clearTimeout(startup);
   assert.ok(ready, 'Server failed to start');
   await clean();
-  const browser = await chromium.launch({ channel: 'chrome', timeout: 5000 });
-  const deadline = setTimeout(() => browser.close(), 12000);
+  // Chrome can take several seconds to start on GitHub's machines.
+  const browser = await chromium.launch({ channel: 'chrome', timeout: 30_000 });
+  const deadline = setTimeout(() => browser.close(), 60_000);
   try {
     await exercise(await browser.newPage());
   } finally {

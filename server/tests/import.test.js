@@ -81,11 +81,11 @@ describe('POST /api/import/preview', () => {
     const res = await preview('https://github.com/team/project/');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { project: 'team/project', name: 'web app', people: ['Priya', 'Arjun'], risk: 'low', guideUrl: guide,
+      { project: 'team/project', name: 'web app', people: ['Priya', 'Arjun'], shares: [89, 10], risk: 'low', guideUrl: guide,
         description: 'Based on the last 100 commits' },
-      { project: 'team/project', name: 'api', people: ['Priya'], risk: 'high', guideUrl: null,
+      { project: 'team/project', name: 'api', people: ['Priya'], shares: [100], risk: 'high', guideUrl: null,
         description: 'Based on the last commit' },
-      { project: 'team/project', name: 'docs', people: ['Priya', 'Arjun'], risk: 'medium', guideUrl: null,
+      { project: 'team/project', name: 'docs', people: ['Priya', 'Arjun'], shares: [89, 10], risk: 'medium', guideUrl: null,
         description: 'Based on the last 100 commits' },
     ]);
     for (const [url, options] of fetch.mock.calls) {
@@ -121,6 +121,8 @@ describe('POST /api/import/preview', () => {
     const res = await preview();
     expect(res.body).toHaveLength(1);
     expect(res.body[0].people).toEqual(['A', 'B']);
+    // Bots are left out of the total, so the shares are not 75 and 8.
+    expect(res.body[0].shares).toEqual([90, 10]);
   });
 
   it('uses exactly ten requests for eight visible folders and falls back to the top author', async () => {

@@ -132,7 +132,7 @@ async function exercise(page) {
 
   // The browser test must not depend on GitHub, so only this reply is fake. Saving is real.
   await page.route('**/api/import/preview', route => route.fulfill({
-    json: [{ project: importedProject, name: 'src', description: 'Based on the last 100 commits', people: ['Meera'], risk: 'high' }],
+    json: [{ project: importedProject, name: 'src', description: 'Based on the last 100 commits', people: ['Meera'], shares: [92], risk: 'high' }],
   }));
   await button('Import from GitHub').click();
   const importer = page.getByRole('dialog', { name: 'Import from GitHub' });
@@ -141,6 +141,7 @@ async function exercise(page) {
   await importer.getByRole('button', { name: /^Save these/ }).click();
   await button('Done', importer).click();
   await heading('src').waitFor();
+  await page.locator('.tags', { hasText: 'Meera' }).getByText('92%').waitFor();
   await button('Remove project').click();
   await button('Remove project', page.getByRole('group', { name: 'Remove project' })).click();
   await heading('src').waitFor({ state: 'detached' });

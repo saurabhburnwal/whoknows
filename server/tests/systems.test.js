@@ -43,6 +43,29 @@ describe('systems API', () => {
     expect((await request('PATCH', '/' + id, { people: [] })).status).toBe(400);
   });
 
+  it('keeps commit shares with the right people and drops them when someone is added by hand', async () => {
+    const doc = System.hydrate({ _id: id, name: 'src', people: ['Sam', 'Lee', 'Kim'], shares: [60, 30, 10] });
+    vi.spyOn(System, 'findById').mockResolvedValue(doc);
+    vi.spyOn(System.collection, 'updateOne').mockResolvedValue({ matchedCount: 1 });
+    expect((await request('PUT', '/' + id, { guideUrl })).body.shares).toEqual([60, 30, 10]);
+    expect((await request('PUT', '/' + id, { people: ['Kim', 'SAM'] })).body.shares).toEqual([10, 60]);
+    expect((await request('PATCH', '/' + id, { people: null })).status).toBe(400);
+    doc.people = ['Kim', 'Sam'];
+    expect((await request('PUT', '/' + id, { people: ['Kim', 'Sam', 'Ana'] })).body).not.toHaveProperty('shares');
+  });
+
+  it('leaves out commit shares for a system added by hand', async () => {
+    vi.spyOn(System.collection, 'insertOne').mockResolvedValue({});
+    expect((await request('POST', '', system)).body).not.toHaveProperty('shares');
+    expect((await request('POST', '', { ...system, shares: [100] })).body.shares).toEqual([100]);
+  });
+
+  it.each([[[0]], [[101]], [[1.5]], [['90']], [[null]], [[50, 50]], [[]], ['90'], [90], [{}]])('rejects commit shares %j', async shares => {
+    const response = await request('POST', '', { ...system, shares });
+    expect(response).toEqual({ status: 400, body: { error: { message:
+      'Commit shares must be whole numbers from 1 to 100, one for each person' } } });
+  });
+
   it.each([
     { name: ' ' }, { name: 'a'.repeat(61) }, { description: 'a'.repeat(201) },
     { people: [] }, { people: [' '] }, { people: ['Sam', ' SAM '] },

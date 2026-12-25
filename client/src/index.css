@@ -260,6 +260,7 @@ h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; line-height:
   background: var(--paper);
 }
 .tags li svg { color: var(--muted); }
+.share { color: var(--muted); font-weight: 500; }
 .tags .away { text-decoration: line-through; color: var(--muted); }
 .card-footer {
   flex-wrap: wrap;

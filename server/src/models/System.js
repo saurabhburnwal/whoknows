@@ -12,6 +12,8 @@ export const defaultProject = 'My team';
 export const projectLimit = 140;
 const peopleRequired = 'At least one person must know the system';
 
+export const sharesMessage = 'Commit shares must be whole numbers from 1 to 100, one for each person';
+
 const systemSchema = new mongoose.Schema({
   project: {
     type: String, cast: false, default: defaultProject,
@@ -47,6 +49,19 @@ const systemSchema = new mongoose.Schema({
         message: 'People must have distinct names, ignoring case',
       },
     ],
+  },
+  // Percent of the sampled commits, in the same order as people. Only imported folders have it.
+  shares: {
+    type: [{
+      type: Number, cast: false,
+      validate: { validator: share => Number.isInteger(share) && share >= 1 && share <= 100, message: sharesMessage },
+    }],
+    castNonArrays: false,
+    default: undefined,
+    validate: {
+      validator(shares) { return shares == null || shares.length === this.people?.length; },
+      message: sharesMessage,
+    },
   },
   guideUrl: {
     type: String,

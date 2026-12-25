@@ -1,3 +1,5 @@
+import { sharesMessage } from '../models/System.js';
+
 export function notFound(req, res) {
   res.status(404).json({ error: { message: `No route for ${req.method} ${req.path}` } });
 }
@@ -21,6 +23,7 @@ export function errorHandler(err, req, res, next) {
       if (error.name !== 'CastError') return error.message;
       if (error.path === 'project') return 'Project must be text';
       if (error.path.startsWith('people')) return 'People must be a list of names';
+      if (error.path.startsWith('shares')) return sharesMessage;
       if (error.path === 'guideUrl') return 'Guide URL must be a valid HTTP or HTTPS link';
       return error.path === 'name' ? 'Name must be text' : 'Description must be text';
     });

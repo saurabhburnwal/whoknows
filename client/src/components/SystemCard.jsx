@@ -6,7 +6,7 @@ import RiskLabel from './RiskLabel.jsx';
 const names = new Intl.ListFormat('en', { type: 'conjunction' });
 
 export default function SystemCard({ system, project, affected, available, hasAbsences, confirming, onConfirm, onDelete, onEdit }) {
-  const { _id, name, description, people, guideUrl, risk } = system;
+  const { _id, name, description, people, shares, guideUrl, risk } = system;
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const deleteButton = useRef(null);
@@ -48,9 +48,10 @@ export default function SystemCard({ system, project, affected, available, hasAb
       </div>
       {description && <p className="description">{description}</p>}
       <ul className="tags" aria-label="People who know this system">
-        {people.map(p => (
+        {people.map((p, i) => (
           <li key={p} className={available.includes(p) ? '' : 'away'}>
             <Icon name="user" size={15} />{p}
+            {shares && <span className="share" title={`${shares[i]}% of the commits checked, without bots`}>{shares[i]}%</span>}
           </li>
         ))}
       </ul>

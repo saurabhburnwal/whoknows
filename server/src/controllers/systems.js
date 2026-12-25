@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import System, { defaultProject, nameCollation, projectLimit } from '../models/System.js';
 
-const fields = ['name', 'project', 'description', 'people', 'guideUrl'];
+const fields = ['name', 'project', 'description', 'people', 'shares', 'guideUrl'];
 
 function httpError(status, message) {
   return Object.assign(new Error(message), { status });
@@ -24,6 +24,13 @@ function systemId(id) {
   return id;
 }
 
+// Someone added by hand has no commit share, so the list then has none at all.
+function keepShares(system, before) {
+  if (!Array.isArray(system.people)) return;
+  const shares = system.people.map(name => before.get(name?.toLowerCase()));
+  system.shares = shares.every(Boolean) ? shares : undefined;
+}
+
 export async function listSystems(req, res) {
   res.json(await System.find());
 }
@@ -37,7 +44,9 @@ export async function updateSystem(req, res) {
   const input = systemInput(req.body);
   const system = await System.findById(systemId(req.params.id));
   if (!system) throw httpError(404, 'System not found');
+  const before = new Map(system.people.map((name, i) => [name.toLowerCase(), system.shares?.[i]]));
   system.set(input);
+  if (!('shares' in input)) keepShares(system, before);
   await system.save();
   res.json(system);
 }

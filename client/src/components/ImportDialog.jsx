@@ -41,14 +41,14 @@ export default function ImportDialog({ systems, onAdded, onComplete, onClose }) 
     const existing = new Set(systems.map(systemKey));
     let { added, skipped } = counts;
     for (const folder of folders.slice(added + skipped)) {
-      const { project, name, description, people, guideUrl } = folder;
+      const { project, name, description, people, shares, guideUrl } = folder;
       const key = systemKey(folder);
       if (existing.has(key)) {
         skipped++;
       } else {
         try {
           const saved = await api('/systems', {
-            method: 'POST', body: JSON.stringify({ project, name, description, people, guideUrl }),
+            method: 'POST', body: JSON.stringify({ project, name, description, people, shares, guideUrl }),
           });
           existing.add(key);
           onAdded(saved);
@@ -103,7 +103,7 @@ export default function ImportDialog({ systems, onAdded, onComplete, onClose }) 
           <ul className="import-list" aria-label="Folder preview" tabIndex={0}>
             {folders.map((folder, index) => (
               <li key={index}>
-                <div><strong>{folder.name}</strong><p>{folder.people.join(', ')}</p></div>
+                <div><strong>{folder.name}</strong><p>{folder.people.map((name, i) => folder.shares ? `${name} ${folder.shares[i]}%` : name).join(', ')}</p></div>
                 <RiskLabel system={folder}>{folder.risk === 'high' ? 'High risk' : null}</RiskLabel>
               </li>
             ))}

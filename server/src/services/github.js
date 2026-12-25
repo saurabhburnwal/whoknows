@@ -75,7 +75,7 @@ function contributors(commits) {
   const people = [...authors.values()].sort((a, b) => b.count - a.count);
   // If nobody reaches the limit, keep everyone who shares the top count. Picking one would be a guess.
   return people.filter(({ count }) => count === people[0].count || count * 10 >= total || count >= 5)
-    .map(({ name }) => name);
+    .map(({ name, count }) => ({ name, share: Math.round(count / total * 100) }));
 }
 
 function encodePath(path) {
@@ -87,8 +87,8 @@ async function previewFolder(repo, branch, folder, readme) {
   const history = await github(`${repo}/commits?${query}`);
   if (!Array.isArray(history)) throw failure();
   const commits = history.slice(0, 100);
-  const people = contributors(commits);
-  if (!people.length) return null;
+  const known = contributors(commits);
+  if (!known.length) return null;
 
   const name = folder.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
   if (!name) return null;
@@ -96,7 +96,8 @@ async function previewFolder(repo, branch, folder, readme) {
     project: repo,
     name,
     description: commits.length === 1 ? 'Based on the last commit' : `Based on the last ${commits.length} commits`,
-    people,
+    people: known.map(person => person.name),
+    shares: known.map(person => person.share),
     guideUrl: readme ? `https://github.com/${repo}/blob/${encodePath(branch)}/${encodePath(readme)}` : null,
   };
 }

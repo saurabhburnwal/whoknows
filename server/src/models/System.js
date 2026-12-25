@@ -6,17 +6,30 @@ function validGuideUrl(value) {
   return /^https?:\/\/[^/\\\s]/i.test(value) && !/[\\\s]/.test(value) && URL.canParse(value);
 }
 
+export const nameCollation = { locale: 'en', strength: 2 };
+const peopleRequired = 'At least one person must know the system';
+
 const systemSchema = new mongoose.Schema({
-  name: { type: String, cast: false, trim: true, required: true, unique: true, maxlength: 60 },
-  description: { type: String, cast: false, trim: true, maxlength: 200 },
+  name: {
+    type: String, cast: false, trim: true,
+    required: [true, 'Name is required'],
+    maxlength: [60, 'Name can be at most 60 characters'],
+  },
+  description: {
+    type: String, cast: false, trim: true,
+    maxlength: [200, 'Description can be at most 200 characters'],
+  },
   people: {
-    type: [{ type: String, cast: false, trim: true, required: true }],
+    type: [{
+      type: String, cast: false, trim: true,
+      required: [true, 'Names of people cannot be blank'],
+    }],
     castNonArrays: false,
-    required: true,
+    required: [true, peopleRequired],
     validate: [
       {
         validator: names => names.length > 0,
-        message: 'At least one person must know the system',
+        message: peopleRequired,
       },
       {
         validator: names => new Set(names.map(name => name?.toLowerCase())).size === names.length,
@@ -28,9 +41,15 @@ const systemSchema = new mongoose.Schema({
     type: String,
     cast: false,
     set: value => typeof value === 'string' ? value.trim() || undefined : value,
-    validate: { validator: validGuideUrl, message: 'guideUrl must be a valid HTTP or HTTPS URL' },
+    validate: { validator: validGuideUrl, message: 'Guide URL must be a valid HTTP or HTTPS link' },
   },
 }, { toJSON: { virtuals: true }, id: false });
+
+systemSchema.index({ name: 1 }, {
+  name: 'unique_system_name_ignore_case',
+  unique: true,
+  collation: nameCollation,
+});
 
 systemSchema.virtual('risk').get(function () {
   return calculateRisk(this);

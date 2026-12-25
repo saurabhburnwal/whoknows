@@ -1,5 +1,6 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
+import mongoose from 'mongoose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
 import System from '../src/models/System.js';
@@ -59,9 +60,55 @@ describe('systems API', () => {
     expect(response.body.error.message).toBeTruthy();
   });
 
-  it('maps a unique index conflict to 409', async () => {
-    vi.spyOn(System.collection, 'insertOne').mockRejectedValue(Object.assign(new Error(), { code: 11000 }));
-    expect((await request('POST', '', system)).status).toBe(409);
+  it.each([
+    [{ name: undefined }, 'Name is required'],
+    [{ name: '  ' }, 'Name is required'],
+    [{ name: 'a'.repeat(61) }, 'Name can be at most 60 characters'],
+    [{ description: 'a'.repeat(201) }, 'Description can be at most 200 characters'],
+    [{ people: null }, 'At least one person must know the system'],
+    [{ people: ['Sam', ' '] }, 'Names of people cannot be blank'],
+    [{ people: [null] }, 'Names of people cannot be blank'],
+  ])('returns a plain message for %j', async (input, message) => {
+    const response = await request('POST', '', { ...system, ...input });
+    expect(response).toEqual({ status: 400, body: { error: { message } } });
+  });
+
+  it('uses a case-insensitive unique index on system names', () => {
+    expect(System.schema.indexes()).toContainEqual([
+      { name: 1 },
+      expect.objectContaining({ unique: true, collation: { locale: 'en', strength: 2 } }),
+    ]);
+  });
+
+  const conflict = {
+    status: 409, body: { error: { message: 'A system with this name already exists' } },
+  };
+
+  it('returns the same conflict for creation and renaming', async () => {
+    const duplicate = Object.assign(new Error(), { code: 11000, keyPattern: { name: 1 } });
+    vi.spyOn(System.collection, 'insertOne').mockRejectedValue(duplicate);
+    vi.spyOn(System, 'findById').mockResolvedValue(System.hydrate({ _id: id, ...system }));
+    vi.spyOn(System.collection, 'updateOne').mockRejectedValue(duplicate);
+    expect(await request('POST', '', { ...system, name: 'payments' })).toEqual(conflict);
+    expect(await request('PATCH', '/' + id, { name: 'PAYMENTS' })).toEqual(conflict);
+    const invalid = await request('PUT', '/' + id, { people: [' '] });
+    expect(invalid.body.error.message).toBe('Names of people cannot be blank');
+  });
+
+  it.runIf(process.env.TEST_MONGODB_URI)('rejects case variants in MongoDB', async () => {
+    const dbName = 'whoknows_test_' + new mongoose.Types.ObjectId();
+    await mongoose.connect(process.env.TEST_MONGODB_URI, { dbName });
+    try {
+      await System.init();
+      const payments = await request('POST', '', { ...system, name: 'Payments' });
+      expect(payments.body.name).toBe('Payments');
+      expect(await request('POST', '', { ...system, name: 'payments' })).toEqual(conflict);
+      const login = await request('POST', '', { ...system, name: 'Login' });
+      expect(await request('PUT', '/' + login.body._id, { name: 'PAYMENTS' })).toEqual(conflict);
+    } finally {
+      await mongoose.connection.dropDatabase();
+      await mongoose.disconnect();
+    }
   });
 
   it('distinguishes invalid ids, missing systems and successful deletion', async () => {

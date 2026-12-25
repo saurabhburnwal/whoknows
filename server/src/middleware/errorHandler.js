@@ -8,11 +8,13 @@ export function errorHandler(err, req, res, next) {
     return res.status(409).json({ error: { message: 'A system with this name already exists' } });
   }
   if (err.name === 'ValidationError') {
-    const message = Object.values(err.errors).map(error => {
+    const messages = Object.values(err.errors).map(error => {
       if (error.name !== 'CastError') return error.message;
-      if (error.path.startsWith('people')) return 'people must be a list of names';
-      return `${error.path} must be a string`;
-    }).join(', ');
+      if (error.path.startsWith('people')) return 'People must be a list of names';
+      if (error.path === 'guideUrl') return 'Guide URL must be a valid HTTP or HTTPS link';
+      return error.path === 'name' ? 'Name must be text' : 'Description must be text';
+    });
+    const message = [...new Set(messages)].join(', ');
     return res.status(400).json({ error: { message } });
   }
   const status = err.status || 500;

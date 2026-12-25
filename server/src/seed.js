@@ -1,14 +1,14 @@
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
-import System from './models/System.js';
+import System, { nameCollation } from './models/System.js';
 
 const examples = [
-  { name: 'Payroll', description: 'Monthly pay run', people: ['Sam'] },
-  { name: 'Backups', people: ['Asha'], guideUrl: 'https://example.com/guides/backups' },
-  { name: 'Billing', people: ['Sam', 'Lee'] },
-  { name: 'Support inbox', people: ['Lee', 'Maya', 'Sam'] },
-  { name: 'Deployments', people: ['Asha', 'Maya'], guideUrl: 'https://example.com/guides/deploy' },
-  { name: 'Onboarding', people: ['Maya', 'Lee'], guideUrl: 'https://example.com/guides/onboarding' },
+  { name: 'Payments', people: ['Priya'] },
+  { name: 'Login', people: ['Priya'] },
+  { name: 'Search', people: ['Arjun', 'Meera'] },
+  { name: 'Email alerts', people: ['Priya', 'Arjun'] },
+  { name: 'Deployments', people: ['Arjun', 'Meera'], guideUrl: 'https://example.com/guides/deploy' },
+  { name: 'Backups', people: ['Meera'], guideUrl: 'https://example.com/guides/backups' },
 ];
 
 try {
@@ -16,7 +16,7 @@ try {
   await System.init();
   for (const example of examples) {
     await System.updateOne({ name: example.name }, { $setOnInsert: example }, {
-      upsert: true, runValidators: true,
+      upsert: true, runValidators: true, collation: nameCollation,
     });
   }
   console.log('Six example systems are available');

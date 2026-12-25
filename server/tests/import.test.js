@@ -7,6 +7,7 @@ const file = path => ({ path, type: 'blob' });
 const commit = login => ({ author: { login, type: 'User' } });
 const preview = (repo = 'team/project') => request('POST', '/api/import/preview', { repo });
 const missing = () => Response.json({ message: 'Not Found' }, { status: 404 });
+const unavailable = { status: 502, body: { error: { message: 'GitHub did not answer. Please try again.' } } };
 
 function repository(tree, history, truncated = false) {
   fetch.mockImplementation(async url => {
@@ -30,6 +31,42 @@ afterEach(() => {
 });
 
 describe('POST /api/import/preview', () => {
+  it('follows a GitHub rename and uses full_name for the entire preview', async () => {
+    const target = 'https://api.github.com/repositories/123';
+    fetch.mockResolvedValueOnce(Response.redirect(target, 301))
+      .mockResolvedValueOnce(Response.json({ private: false, default_branch: 'main', full_name: 'react/react' }))
+      .mockResolvedValueOnce(Response.json({ tree: [directory('lib'), file('lib/README.md')] }))
+      .mockResolvedValueOnce(Response.json([commit('Sam')]));
+    const res = await preview('facebook/old-react');
+    expect(res.status).toBe(200);
+    expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+      'https://api.github.com/repos/facebook/old-react', target,
+      'https://api.github.com/repos/react/react/git/trees/main?recursive=1',
+      'https://api.github.com/repos/react/react/commits?path=lib&per_page=100&sha=main',
+    ]);
+    expect(res.body[0]).toMatchObject({
+      project: 'react', guideUrl: 'https://github.com/react/react/blob/main/lib/README.md',
+    });
+  });
+
+  it.each(['http://api.github.com', 'https://api.github.com.example.org', 'https://api.github.com:8443'])(
+    'stops before following a redirect to %s', async origin => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.stubEnv('GITHUB_TOKEN', 'test-value');
+      fetch.mockResolvedValueOnce(Response.redirect(origin + '/repositories/123', 301));
+      expect(await preview()).toEqual(unavailable);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+  it('rejects a final response outside the GitHub API', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = Response.json({ private: false, default_branch: 'main' });
+    Object.defineProperty(response, 'url', { value: 'https://example.org/repositories/123' });
+    fetch.mockResolvedValueOnce(response);
+    expect(await preview()).toEqual(unavailable);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('previews the default branch, including the 10% boundary, name fallback and README risk', async () => {
     const guide = 'https://github.com/team/project/blob/release/v2/web%20app/ReAdMe.MD';
     const history = [
@@ -53,7 +90,7 @@ describe('POST /api/import/preview', () => {
     for (const [url, options] of fetch.mock.calls) {
       const { origin, pathname, searchParams } = new URL(url);
       expect(origin).toBe('https://api.github.com');
-      expect(options.redirect).toBe('error');
+      expect(options.redirect).toBe('manual');
       expect(options.headers.Authorization).toBeUndefined();
       if (pathname.endsWith('/commits')) {
         expect(searchParams.get('sha')).toBe('release/v2');
@@ -62,6 +99,18 @@ describe('POST /api/import/preview', () => {
         expect(searchParams.get('recursive')).toBe('1');
       }
     }
+  });
+
+  it.each([
+    [[16, 9, 5, 4], 100, ['dougwilson', 'wesleytodd', 'jonchurch']],
+    [[28, 6, 2], 36, ['dougwilson', 'wesleytodd']],
+    [[68, 4], 100, ['dougwilson']],
+  ])('applies both thresholds to %j commits out of %i', async (counts, total, expected) => {
+    const names = ['dougwilson', 'wesleytodd', 'jonchurch', 'fourth'];
+    const history = counts.flatMap((count, i) => Array(count).fill(commit(names[i])));
+    while (history.length < total) history.push(commit('other' + history.length));
+    repository([directory('lib')], () => history);
+    expect((await preview()).body[0].people).toEqual(expected);
   });
 
   it('excludes bots from the threshold and skips bot-only folders', async () => {
@@ -178,7 +227,7 @@ describe('POST /api/import/preview', () => {
     const res = await preview();
     expect(timeout).toHaveBeenCalledWith(10_000);
     expect(fetch.mock.calls[0][1].signal).toBe(timeout.mock.results[0].value);
-    expect(res.status).toBe(502);
+    expect(res).toEqual(unavailable);
     expect(JSON.stringify(res)).not.toContain('test-value');
     expect(String(log.mock.calls)).not.toContain('test-value');
   });
@@ -186,6 +235,6 @@ describe('POST /api/import/preview', () => {
   it('maps other upstream failures to 502', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fetch.mockResolvedValue(new Response('unavailable', { status: 503 }));
-    expect((await preview()).status).toBe(502);
+    expect(await preview()).toEqual(unavailable);
   });
 });

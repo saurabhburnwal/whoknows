@@ -26,6 +26,9 @@ export function errorHandler(err, req, res, next) {
   }
   const status = err.status || 500;
   if (status >= 500) console.error(err);
+  if (status === 502 && err.code === 'GITHUB_REQUEST_FAILED') {
+    return res.status(502).json({ error: { message: 'GitHub did not answer. Please try again.' } });
+  }
   const message = status >= 500 ? 'Something went wrong on the server' : err.message;
   res.status(status).json({ error: { message } });
 }

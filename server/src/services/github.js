@@ -1,8 +1,9 @@
 const notFound = 'Repository not found or private.';
 const noFolders = 'This repository has no visible top-level folders.';
+const apiOrigin = 'https://api.github.com';
 
 function failure(status = 502, message = 'GitHub request failed') {
-  return Object.assign(new Error(message), { status });
+  return Object.assign(new Error(message), { status, code: 'GITHUB_REQUEST_FAILED' });
 }
 
 function parseRepo(input) {
@@ -22,9 +23,19 @@ async function github(path) {
   let response;
   let data;
   try {
-    response = await fetch(`https://api.github.com/repos/${path}`, {
-      headers, redirect: 'error', signal: AbortSignal.timeout(10_000),
-    });
+    const signal = AbortSignal.timeout(10_000);
+    let url = new URL(`/repos/${path}`, apiOrigin);
+    for (let redirects = 0; ; redirects++) {
+      // Check each destination before sending the GitHub token.
+      if (url.origin !== apiOrigin || url.username || url.password || redirects > 5) throw failure();
+      response = await fetch(url.href, { headers, redirect: 'manual', signal });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get('location');
+      await response.body?.cancel();
+      if (!location) throw failure();
+      url = new URL(location, url);
+    }
+    if (response.url && new URL(response.url).origin !== apiOrigin) throw failure();
     data = await response.json().catch(() => null);
   } catch {
     // Only pass our own messages to the error handler, never upstream request details.
@@ -62,7 +73,7 @@ function contributors(commits) {
     authors.set(key, person);
   }
   const ranked = [...authors.values()].sort((a, b) => b.count - a.count);
-  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total)
+  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total || count >= 5)
     .map(({ name }) => name);
 }
 
@@ -90,12 +101,13 @@ async function previewFolder(repo, branch, folder, readme) {
 }
 
 export async function previewRepository(input) {
-  const repo = parseRepo(input);
-  const metadata = await github(repo);
+  const requested = parseRepo(input);
+  const metadata = await github(requested);
   if (metadata.private || (metadata.visibility && metadata.visibility !== 'public')) {
     throw failure(404, notFound);
   }
   if (metadata.private !== false && metadata.visibility !== 'public') throw failure();
+  const repo = metadata.full_name ?? requested;
   const branch = metadata.default_branch;
   if (!branch || typeof branch !== 'string') throw failure();
 

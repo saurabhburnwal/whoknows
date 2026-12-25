@@ -4,13 +4,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { knowledge } = require('../knowledge');
 
-test('includes exactly 10% and excludes smaller shares', () => {
-  const authors = [...Array(9).fill('Meera'), ...Array(10).fill('Arjun'), ...Array(81).fill('Priya')];
-  assert.deepEqual(knowledge(authors), [
-    { name: 'Priya', count: 81 },
-    { name: 'Arjun', count: 10 },
-  ]);
-});
+for (const [counts, total, expected] of [
+  [[16, 9, 5, 4], 100, [16, 9, 5]],
+  [[28, 6, 2], 36, [28, 6]],
+  [[68, 4], 100, [68]],
+]) {
+  test(`applies both thresholds to ${counts} commits out of ${total}`, () => {
+    const authors = counts.flatMap((count, i) => Array(count).fill('Person ' + i));
+    while (authors.length < total) authors.push('Other ' + authors.length);
+    assert.deepEqual(knowledge(authors), expected.map((count, i) => ({ name: 'Person ' + i, count })));
+  });
+}
 
 test('ignores bots and blanks before applying the threshold, preserving the newest spelling', () => {
   const authors = [' Priya ', 'PRIYA', ...Array(7).fill('priya'), 'Arjun',

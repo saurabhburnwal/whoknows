@@ -5,8 +5,9 @@ person knows its folder. Hover to see the full folder path and commit counts.
 
 WhoKnows reads the latest 100 local commits that touched the containing folder
 or its descendants. A file at the repository root covers the whole repository
-and uses `.` as the folder path. Bot names are ignored. A person qualifies with at
-least 10% of the remaining commits. If nobody qualifies, the top author is used.
+and uses `.` as the folder path. Bot names are ignored. A person qualifies with
+at least 10% of the remaining commits or at least 5 commits. The top author
+always qualifies.
 
 Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
 Only Save sends data. It sends the repository name as `project` and the relative

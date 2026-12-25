@@ -16,7 +16,7 @@ function knowledge(authors) {
   }
 
   const ranked = [...people.values()].sort((a, b) => b.count - a.count);
-  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total);
+  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total || count >= 5);
 }
 
 module.exports = { knowledge };

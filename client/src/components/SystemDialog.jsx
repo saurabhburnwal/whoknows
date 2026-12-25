@@ -54,7 +54,7 @@ export default function SystemDialog({ system, project, projects, onSave, onClos
             <input name="name" required maxLength={60} defaultValue={system.name} />
           </label>
           <label>Project
-            <input name="project" maxLength={60} defaultValue={project} list="projects" placeholder="My team" />
+            <input name="project" maxLength={140} defaultValue={project} list="projects" placeholder="My team" />
           </label>
           <datalist id="projects">
             {projects.map(({ name }) => <option key={name} value={name} />)}

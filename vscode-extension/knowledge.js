@@ -16,7 +16,8 @@ function knowledge(authors) {
   }
 
   const ranked = [...people.values()].sort((a, b) => b.count - a.count);
-  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total || count >= 5);
+  // If nobody reaches the limit, keep everyone who shares the top count. Picking one would be a guess.
+  return ranked.filter(({ count }) => count === ranked[0].count || count * 10 >= total || count >= 5);
 }
 
 module.exports = { knowledge };

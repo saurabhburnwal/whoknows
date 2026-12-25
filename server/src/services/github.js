@@ -72,17 +72,14 @@ function contributors(commits) {
     total++;
     authors.set(key, person);
   }
-  const ranked = [...authors.values()].sort((a, b) => b.count - a.count);
-  return ranked.filter(({ count }, index) => index === 0 || count * 10 >= total || count >= 5)
+  const people = [...authors.values()].sort((a, b) => b.count - a.count);
+  // If nobody reaches the limit, keep everyone who shares the top count. Picking one would be a guess.
+  return people.filter(({ count }) => count === people[0].count || count * 10 >= total || count >= 5)
     .map(({ name }) => name);
 }
 
 function encodePath(path) {
   return path.split('/').map(encodeURIComponent).join('/');
-}
-
-function limitedName(value) {
-  return value.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
 }
 
 async function previewFolder(repo, branch, folder, readme) {
@@ -93,10 +90,10 @@ async function previewFolder(repo, branch, folder, readme) {
   const people = contributors(commits);
   if (!people.length) return null;
 
-  const name = limitedName(folder);
+  const name = folder.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
   if (!name) return null;
   return {
-    project: limitedName(repo),
+    project: repo,
     name,
     description: commits.length === 1 ? 'Based on the last commit' : `Based on the last ${commits.length} commits`,
     people,

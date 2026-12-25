@@ -5,13 +5,16 @@ import { chromium } from 'playwright-core';
 
 const base = 'http://127.0.0.1:5077';
 const project = 'WhoKnows browser test';
+const secondProject = 'WhoKnows browser test 2';
 const mongo = process.env.E2E_MONGODB_URI || 'mongodb://127.0.0.1:27017/whoknows_e2e';
 
 async function clean() {
-  const response = await fetch(`${base}/api/projects/${encodeURIComponent(project)}`, {
-    method: 'DELETE', signal: AbortSignal.timeout(10_000),
-  });
-  assert.ok([204, 404].includes(response.status), `Cleanup failed (${response.status})`);
+  for (const name of [project, secondProject]) {
+    const response = await fetch(`${base}/api/projects/${encodeURIComponent(name)}`, {
+      method: 'DELETE', signal: AbortSignal.timeout(10_000),
+    });
+    assert.ok([204, 404].includes(response.status), `Cleanup failed (${response.status})`);
+  }
 }
 
 async function exercise(page) {
@@ -57,6 +60,16 @@ async function exercise(page) {
   await heading('Search').waitFor();
   console.log('PASS Confirmed deletion of Billing and kept Search');
 
+  await button('Edit Search').click();
+  const edit = page.getByRole('dialog', { name: 'Edit system' });
+  await edit.getByLabel('Guide').fill('https://example.com/search');
+  await button('Save changes', edit).click();
+  await edit.waitFor({ state: 'hidden' });
+  await page.reload();
+  await heading('Search').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Guide' }).getAttribute('href'), 'https://example.com/search');
+  console.log('PASS Edited guide is still there after a reload');
+
   const message = 'Could not save the system. Please try again.';
   await page.route('**/api/systems', route => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -66,6 +79,19 @@ async function exercise(page) {
   await dialog.getByRole('alert').filter({ hasText: message }).waitFor();
   assert.equal(await field.inputValue(), 'Reports');
   console.log('PASS Failed save showed an error and kept the typed name');
+
+  await dialog.getByLabel('Project').fill(secondProject);
+  await button('Try again', dialog).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await button('All projects').click();
+  await button('Priya').click();
+  await heading('Reports').waitFor();
+  assert.equal(await heading('Search').count(), 0, 'Arjun covers Search, so it must stay hidden');
+  await button('Copy handover list').click();
+  await button('Copied').waitFor();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /Handover before leave: Priya[\s\S]+- Reports: no guide yet/);
+  console.log('PASS All projects shows only the gap and copies the handover list');
 }
 
 const server = spawn(process.execPath, ['src/server.js'], {
@@ -92,7 +118,8 @@ try {
   const browser = await chromium.launch({ channel: 'chrome', timeout: 30_000 });
   const deadline = setTimeout(() => browser.close(), 60_000);
   try {
-    await exercise(await browser.newPage());
+    const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+    await exercise(await context.newPage());
   } finally {
     clearTimeout(deadline);
     await browser.close();

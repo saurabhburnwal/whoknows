@@ -138,20 +138,28 @@ describe('POST /api/import/preview', () => {
       .toEqual(folders.slice(0, 8).map(folder => folder.path));
   });
 
-  it('limits project and folder separately without shortening GitHub paths', async () => {
-    const repo = 'team/' + 'r'.repeat(75);
+  it('keeps the longest GitHub project name and shortens only the folder name', async () => {
+    const repo = 'o'.repeat(39) + '/' + 'r'.repeat(100);
     const path = 'f'.repeat(80);
     fetch.mockResolvedValueOnce(Response.json({ default_branch: 'main', private: false }))
       .mockResolvedValueOnce(Response.json({ tree: [directory(path), file(path + '/README.md')] }))
       .mockResolvedValueOnce(Response.json([commit('Sam')]));
     const res = await preview(repo);
     expect(res.body[0]).toMatchObject({
-      project: repo.slice(0, 60), name: 'f'.repeat(60),
+      project: repo, name: 'f'.repeat(60),
       guideUrl: `https://github.com/${repo}/blob/main/${path}/README.md`,
     });
     const url = new URL(fetch.mock.calls[2][0]);
     expect(url.pathname).toBe(`/repos/${repo}/commits`);
     expect(url.searchParams.get('path')).toBe(path);
+  });
+
+  it('keeps everyone who shares the top count when nobody reaches the limit', async () => {
+    const history = Array.from({ length: 20 }, (_, i) => commit('user' + i));
+    repository([directory('src')], () => [...history, commit('user3'), commit('user8')]);
+    const [folder] = (await preview()).body;
+    expect(folder.people).toEqual(['user3', 'user8']);
+    expect(folder.risk).toBe('medium');
   });
 
   it('does not cut a folder name in the middle of an emoji', async () => {

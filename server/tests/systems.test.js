@@ -24,7 +24,7 @@ describe('systems API', () => {
 
   it('trims project names and allows moving back to My team with a blank project', async () => {
     vi.spyOn(System.collection, 'insertOne').mockResolvedValue({});
-    const project = 'a'.repeat(60);
+    const project = 'a'.repeat(140);
     const created = await request('POST', '', { ...system, project: `  ${project}  ` });
     expect(created.body.project).toBe(project);
     vi.spyOn(System, 'findById').mockResolvedValue(System.hydrate({ _id: id, ...system, project: 'Web' }));
@@ -60,14 +60,14 @@ describe('systems API', () => {
     [{ name: 'a'.repeat(61) }, 'Name can be at most 60 characters'],
     [{ project: 42 }, 'Project must be text'],
     [{ project: null }, 'Project must be text'],
-    [{ project: 'a'.repeat(61) }, 'Project can be at most 60 characters'],
+    [{ project: 'a'.repeat(141) }, 'Project can be at most 140 characters'],
     [{ description: 'a'.repeat(201) }, 'Description can be at most 200 characters'],
     [{ people: null }, 'At least one person must know the system'],
     [{ people: ['Sam', 42] }, 'People must be a list of names'],
     [{ people: ['Sam', ' '] }, 'Names of people cannot be blank'],
     [{ people: [null] }, 'Names of people cannot be blank'],
     [{ people: ['a'.repeat(101)] }, 'Names of people can be at most 100 characters'],
-    [{ people: Array.from({ length: 31 }, (_, i) => `Person ${i}`) }, 'A system can have at most 30 people'],
+    [{ people: Array.from({ length: 101 }, (_, i) => `Person ${i}`) }, 'A system can have at most 100 people'],
   ])('returns a plain message for %j', async (input, message) => {
     const response = await request('POST', '', { ...system, ...input });
     expect(response).toEqual({ status: 400, body: { error: { message } } });
@@ -103,7 +103,7 @@ describe('systems API', () => {
 
   const removeProject = name => apiRequest('DELETE', '/api/projects/' + encodeURIComponent(name));
 
-  it.each(['My team', ' my TEAM ', '  ', 'a'.repeat(61)])('rejects project removal for %j', async name => {
+  it.each(['My team', ' my TEAM ', '  ', 'a'.repeat(141)])('rejects project removal for %j', async name => {
     const remove = vi.spyOn(System.collection, 'deleteMany').mockResolvedValue({});
     expect((await removeProject(name)).status).toBe(400);
     expect(remove).not.toHaveBeenCalled();

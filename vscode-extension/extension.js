@@ -34,8 +34,8 @@ function configuredUrl(key) {
   vscode.window.showErrorMessage(`Set whoknows.${key} to a valid HTTP or HTTPS URL.`);
 }
 
-function limitedName(value) {
-  return value.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
+function limitedName(value, limit) {
+  return value.trim().slice(0, limit).replace(/\p{Surrogate}$/u, '').trimEnd();
 }
 
 async function saveFolder({ repository, path, people, commits }) {
@@ -43,8 +43,8 @@ async function saveFolder({ repository, path, people, commits }) {
   if (!url) return;
   url.pathname = url.pathname.replace(/\/+$/, '') + '/api/systems';
   url.search = '';
-  const project = limitedName(repository);
-  const name = limitedName(path);
+  const project = limitedName(repository, 140);
+  const name = limitedName(path, 60);
   const label = `${name} in ${project}`;
   const system = {
     project,

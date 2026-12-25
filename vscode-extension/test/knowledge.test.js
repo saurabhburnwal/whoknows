@@ -25,10 +25,10 @@ test('ignores bots and blanks before applying the threshold, preserving the newe
   ]);
 });
 
-test('uses the top author when everyone has less than 10%', () => {
+test('uses everyone who shares the top count when nobody reaches 10%', () => {
   const authors = Array.from({ length: 20 }, (_, i) => 'Person ' + i);
   assert.deepEqual(knowledge([...authors, 'Person 8']), [{ name: 'Person 8', count: 2 }]);
-  assert.deepEqual(knowledge(authors), [{ name: 'Person 0', count: 1 }]);
+  assert.equal(knowledge(authors).length, 20);
 });
 
 test('returns nobody for empty or automated history', () => {

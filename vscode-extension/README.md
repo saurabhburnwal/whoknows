@@ -6,13 +6,13 @@ person knows its folder. Hover to see the full folder path and commit counts.
 WhoKnows reads the latest 100 local commits that touched the containing folder
 or its descendants. A file at the repository root covers the whole repository
 and uses `.` as the folder path. Bot names are ignored. A person qualifies with
-at least 10% of the remaining commits or at least 5 commits. The top author
-always qualifies.
+at least 10% of the remaining commits or at least 5 commits. If nobody reaches
+that, everyone who shares the top count qualifies.
 
 Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
 Only Save sends data. It uses `owner/name` from a GitHub HTTPS or SSH `origin`
 as `project`, falling back to the repository folder name. It sends the relative
-folder path as `name` (up to 60 characters each), along with a description of
+folder path as `name` (up to 60 characters), along with a description of
 the commit sample and the qualifying author names. Open launches the web app.
 Local analysis works without a running server.
 

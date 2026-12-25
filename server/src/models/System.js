@@ -8,7 +8,8 @@ function validGuideUrl(value) {
 
 export const nameCollation = { locale: 'en', strength: 2 };
 export const defaultProject = 'My team';
-export const projectLimit = 60;
+// GitHub allows 39 characters for an owner and 100 for a repository, plus the slash.
+export const projectLimit = 140;
 const peopleRequired = 'At least one person must know the system';
 
 const systemSchema = new mongoose.Schema({
@@ -16,7 +17,7 @@ const systemSchema = new mongoose.Schema({
     type: String, cast: false, default: defaultProject,
     set: value => typeof value === 'string' ? value.trim() || defaultProject : value,
     required: [true, 'Project must be text'],
-    maxlength: [projectLimit, 'Project can be at most 60 characters'],
+    maxlength: [projectLimit, 'Project can be at most 140 characters'],
   },
   name: {
     type: String, cast: false, trim: true,
@@ -40,7 +41,7 @@ const systemSchema = new mongoose.Schema({
         validator: names => names.length > 0,
         message: peopleRequired,
       },
-      { validator: names => names.length <= 30, message: 'A system can have at most 30 people' },
+      { validator: names => names.length <= 100, message: 'A system can have at most 100 people' },
       {
         validator: names => new Set(names.map(name => name?.toLowerCase())).size === names.length,
         message: 'People must have distinct names, ignoring case',

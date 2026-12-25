@@ -45,8 +45,8 @@ test('saves the project and path separately but names the folder first', async (
     description: 'Based on the last 2 local Git commits',
   });
   assert.equal(info, 'Saved server/src in owner/name to WhoKnows.');
-  const { body: long } = await save(Response.json({}, { status: 201 }), 'r'.repeat(80), 'x'.repeat(80));
-  assert.equal(long.project, 'r'.repeat(60));
+  const { body: long } = await save(Response.json({}, { status: 201 }), 'r'.repeat(150), 'x'.repeat(80));
+  assert.equal(long.project, 'r'.repeat(140));
   assert.equal(long.name, 'x'.repeat(60));
 });
 
@@ -61,10 +61,11 @@ test('keeps the repository in the duplicate message for a root folder', async ()
 });
 
 test('does not split a character at the API length limit', async () => {
-  const prefix = 'x'.repeat(59);
-  const { body } = await save(Response.json({}, { status: 201 }), prefix + '📦', prefix + '📁');
-  assert.equal(body.project, prefix);
-  assert.equal(body.name, prefix);
+  const project = 'x'.repeat(139);
+  const name = 'x'.repeat(59);
+  const { body } = await save(Response.json({}, { status: 201 }), project + '📦', name + '📁');
+  assert.equal(body.project, project);
+  assert.equal(body.name, name);
 });
 
 test('does not report a save when the configured URL returns a web page', async () => {

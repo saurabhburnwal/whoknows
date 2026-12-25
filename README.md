@@ -84,7 +84,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 - **Risk is worked out, not stored,** so it is never out of date.
 - **Names ignore capital letters.** "Payments" and "payments" cannot both exist in one project, and the database enforces it.
 - **The "away" answer is worked out in the browser.** The page already has the list, so the answer is instant.
-- **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix does not make you an expert, so there is a minimum. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
+- **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix does not make you an expert, so there is a minimum. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. If nobody reaches the limit, everyone who shares the top count is listed, because picking one of them would be a guess. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
 - **An import shows a preview first.** Commits are only a hint, so a person checks them before anything is saved.
 - **The GitHub token stays on the server.** The browser never sees it. When GitHub redirects a renamed project, the server checks that the next address is still `api.github.com` before it sends the token.
 - **The extension has its own copy of the 10% rule.** It is a separate program that people install on their own, so it does not share code with the server. Both copies have tests.
@@ -106,13 +106,13 @@ Errors look like `{ "error": { "message": "Name is required" } }`, with status 4
 ## Tests
 
 ```bash
-cd server && npm test
-cd client && npm test
-cd vscode-extension && npm test
-cd client && npm run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
+npm --prefix server test
+npm --prefix client test
+npm --prefix vscode-extension test
+npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 121 tests: 74 for the API, 34 for the page and 13 for the extension, plus one browser test of the whole app. They run on [every push](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds systems, picks who is away, deletes one, and checks that a failed save shows an error and keeps what you typed.
+There are 122 tests: 75 for the API, 34 for the page and 13 for the extension, plus one browser test of the whole app. They run on [every push](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list across two projects, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -132,7 +132,9 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 > I used the app myself and found three problems. MORE THAN ONE PERSON CAN BE AWAY. Let the user pick several people. A system is uncovered when everyone who knows it is away. Update impact.js and headline.js and their tests, including a system that becomes uncovered only when two people are away together.
 
-**What Code0 was good at:** planning in small tasks, writing a failing test first, and a second agent that checked input rules. **Where I could not trust it alone:** its tests used fake GitHub replies, so they passed while `facebook/react` failed in real life.
+**What Code0 was good at:** planning in small tasks, writing a failing test first, and a second agent that checked input rules.
+
+**Where Code0 was wrong.** For the import it wrote `redirect: 'error'`. That is safe, because the GitHub token can never follow a link to another site, and all its tests passed, because they used fake GitHub replies. Then a real import of `facebook/react` failed: the project has a new address, and GitHub answers with a redirect. Turning redirects on would have been the easy fix, but then the token could leave GitHub. So the prompt asked for a middle way: follow a redirect only when the next address is still `api.github.com`. A test now covers both cases.
 
 ### What I found by using it myself
 
@@ -143,7 +145,7 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ### Other AI tools
 
-I also used Claude Code. It built the "All projects" view and the handover list, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. The full project names and the browser test were written with Codex on its own.
+I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. The full project names and the browser test were written with Codex on its own.
 
 ## Known limitations
 

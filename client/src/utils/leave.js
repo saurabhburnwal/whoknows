@@ -69,8 +69,11 @@ export function findGaps(systems, leaves, today = localDay()) {
 export function formatDates(from, to) {
   // Intl includes years across New Year and may add thin spaces around the dash.
   const sameMonth = from.slice(0, 7) === to.slice(0, 7);
-  return dates.formatRange(Date.parse(from), Date.parse(to))
-    .replace(/\s\d{4}\b/g, '').replace(/\s*–\s*/, sameMonth ? '–' : ' – ');
+  const text = dates.formatRange(Date.parse(from), Date.parse(to))
+    .replace(/\s*–\s*/, sameMonth ? '–' : ' – ');
+  // Without years, leave of a year or more would look like a few days.
+  const long = Date.parse(to) - Date.parse(from) >= 365 * day;
+  return long ? text : text.replace(/\s\d{4}\b/g, '');
 }
 
 export function gapText({ names, from, to, uncovered }) {

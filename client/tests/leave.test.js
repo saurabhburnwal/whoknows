@@ -88,6 +88,7 @@ test('formats a single date, a range, a year boundary and gap headlines', () => 
   assert.equal(formatDates(priya.to, priya.to), '30 Dec');
   assert.equal(formatDates(today, priya.to), '28–30 Dec');
   assert.equal(formatDates(priya.to, '2027-01-02'), '30 Dec – 2 Jan');
+  assert.equal(formatDates(priya.to, '2027-12-31').replace(/\s/g, ' '), '30 Dec 2026 – 31 Dec 2027');
   const gaps = findGaps(systems, [priya, arjun], today);
   assert.equal(gapText(gaps[0]), 'Priya, 28–30 Dec: nobody can fix Login or Payments.');
   assert.equal(gapText(gaps[1]), 'Priya and Arjun, 30 Dec: nobody can fix Email alerts.');

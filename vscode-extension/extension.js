@@ -51,6 +51,8 @@ async function saveFolder({ repository, path, people, commits }) {
     name,
     description: commits === 1 ? 'Based on the last local Git commit' : `Based on the last ${commits} local Git commits`,
     people: people.map(person => person.name),
+    // Percent of the commits read, in the same order as people.
+    shares: people.map(person => person.share),
   };
 
   let response;

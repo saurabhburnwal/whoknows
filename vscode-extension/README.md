@@ -13,7 +13,8 @@ Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
 Only Save sends data. It uses `owner/name` from a GitHub HTTPS or SSH `origin`
 as `project`, falling back to the repository folder name. It sends the relative
 folder path as `name` (up to 60 characters), along with a description of
-the commit sample and the qualifying author names. Open launches the web app.
+the commit sample, the qualifying author names and each author's percent of
+the commits read, without bots. Open launches the web app.
 Local analysis works without a running server.
 
 ## Run with F5

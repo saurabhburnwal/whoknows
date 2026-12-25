@@ -1,6 +1,7 @@
 [
-  { "why": "10% is enough", "commits": { "Asha": 85, "Ravi": 12, "Tom": 3 }, "knows": ["Asha", "Ravi"] },
-  { "why": "5 commits are enough below 10%", "commits": { "Asha": 80, "Ravi": 5, "Tom": 4 }, "knows": ["Asha", "Ravi"] },
-  { "why": "everyone who shares the top count", "commits": { "A1": 2, "A2": 2, "A3": 1, "A4": 1, "A5": 1, "A6": 1, "A7": 1, "A8": 1, "A9": 1, "B1": 1, "B2": 1, "B3": 1, "B4": 1, "B5": 1, "B6": 1, "B7": 1, "B8": 1, "B9": 1, "C1": 1, "C2": 1, "C3": 1 }, "knows": ["A1", "A2"] },
-  { "why": "bots do not count", "commits": { "dependabot[bot]": 60, "Asha": 3 }, "knows": ["Asha"] }
+  { "why": "10% is enough", "commits": { "Asha": 85, "Ravi": 12, "Tom": 3 }, "knows": ["Asha", "Ravi"], "shares": [85, 12] },
+  { "why": "5 commits are enough below 10%", "commits": { "Asha": 80, "Ravi": 5, "Tom": 4 }, "knows": ["Asha", "Ravi"], "shares": [90, 6] },
+  { "why": "everyone who shares the top count", "commits": { "A1": 2, "A2": 2, "A3": 1, "A4": 1, "A5": 1, "A6": 1, "A7": 1, "A8": 1, "A9": 1, "B1": 1, "B2": 1, "B3": 1, "B4": 1, "B5": 1, "B6": 1, "B7": 1, "B8": 1, "B9": 1, "C1": 1, "C2": 1, "C3": 1 }, "knows": ["A1", "A2"], "shares": [9, 9] },
+  { "why": "an exact half rounds up", "commits": { "Asha": 23, "Ravi": 17 }, "knows": ["Asha", "Ravi"], "shares": [58, 43] },
+  { "why": "bots do not count", "commits": { "dependabot[bot]": 60, "Asha": 3 }, "knows": ["Asha"], "shares": [100] }
 ]

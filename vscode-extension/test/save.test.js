@@ -42,6 +42,7 @@ test('saves the project and path separately but names the folder first', async (
   const { body, info } = await save(Response.json({}, { status: 201 }));
   assert.deepEqual(body, {
     project: 'owner/name', name: 'server/src', people: ['Sam', 'Lee'],
+    shares: [50, 50],
     description: 'Based on the last 2 local Git commits',
   });
   assert.equal(info, 'Saved server/src in owner/name to WhoKnows.');

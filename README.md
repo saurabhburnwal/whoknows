@@ -8,11 +8,11 @@ WhoKnows shows which parts of your work only one person knows, before that perso
 
 **[Watch the demo video](#demo-video)** (about 90 seconds, with captions and an AI voice)
 
-![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover](docs/demo.gif)
+![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover, and the dark theme is switched on](docs/demo.gif)
 
 ## Demo video
 
-https://github.com/user-attachments/assets/856e6a95-69d5-461d-9496-96f4125b6911
+https://github.com/user-attachments/assets/67794c02-c812-477c-9b5e-4809266bfd3b
 
 The voice is an AI voice (Kokoro). If the player does not load, [download the video](docs/WhoKnows_demo.mp4).
 

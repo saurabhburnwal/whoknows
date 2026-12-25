@@ -4,11 +4,17 @@ export function notFound(req, res) {
 
 // Express recognises an error handler by its four parameters, so `next` must stay.
 export function errorHandler(err, req, res, next) {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: { message: 'Send a valid JSON object' } });
+  }
   if (err.code === 11000 && (!err.keyPattern || err.keyPattern.name)) {
     return res.status(409).json({ error: { message: 'A system with this name already exists' } });
   }
   if (err.name === 'ValidationError') {
-    const messages = Object.values(err.errors).map(error => {
+    const errors = Object.values(err.errors);
+    // A failed element cast leaves Mongoose validating an empty list.
+    const badPerson = errors.some(error => error.name === 'CastError' && error.path.startsWith('people.'));
+    const messages = errors.filter(error => !badPerson || error.path !== 'people').map(error => {
       if (error.name !== 'CastError') return error.message;
       if (error.path === 'project') return 'Project must be text';
       if (error.path.startsWith('people')) return 'People must be a list of names';

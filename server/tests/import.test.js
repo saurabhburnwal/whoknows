@@ -105,6 +105,12 @@ describe('POST /api/import/preview', () => {
     expect(url.searchParams.get('path')).toBe(path);
   });
 
+  it('does not cut a folder name in the middle of an emoji', async () => {
+    const prefix = 'x'.repeat(59);
+    repository([directory(prefix + '📁')], () => [commit('Sam')]);
+    expect((await preview()).body[0].name).toBe(prefix);
+  });
+
   it('uses only returned direct README files even on a truncated tree', async () => {
     repository([directory('src'), directory('lib'), file('src/readme'), file('lib/readme-old.md')],
       () => [commit('A'), commit('B')], true);
@@ -132,6 +138,14 @@ describe('POST /api/import/preview', () => {
   it('returns 422 when there are no visible folders', async () => {
     repository([directory('.config')]);
     expect((await preview()).status).toBe(422);
+  });
+
+  it.each([404, 409])('explains an empty Git repository (%i)', async status => {
+    fetch.mockResolvedValueOnce(Response.json({ default_branch: 'main', private: false }))
+      .mockResolvedValueOnce(Response.json({ message: 'Git Repository is empty.' }, { status }));
+    const res = await preview();
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toMatch(/no visible top-level folders/i);
   });
 
   it('does not read content without public metadata', async () => {

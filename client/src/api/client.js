@@ -16,5 +16,8 @@ export async function api(path, options = {}) {
     error.status = res.status;
     throw error;
   }
+  if (body === null && !(res.status === 204 && options.method === 'DELETE')) {
+    throw new Error('Could not read the server response. Please try again.');
+  }
   return body;
 }

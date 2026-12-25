@@ -63,11 +63,17 @@ describe('systems API', () => {
     [{ project: 'a'.repeat(61) }, 'Project can be at most 60 characters'],
     [{ description: 'a'.repeat(201) }, 'Description can be at most 200 characters'],
     [{ people: null }, 'At least one person must know the system'],
+    [{ people: ['Sam', 42] }, 'People must be a list of names'],
     [{ people: ['Sam', ' '] }, 'Names of people cannot be blank'],
     [{ people: [null] }, 'Names of people cannot be blank'],
   ])('returns a plain message for %j', async (input, message) => {
     const response = await request('POST', '', { ...system, ...input });
     expect(response).toEqual({ status: 400, body: { error: { message } } });
+  });
+
+  it('explains a JSON body of the wrong type without quoting the input', async () => {
+    const response = await request('POST', '', 'Payroll');
+    expect(response).toEqual({ status: 400, body: { error: { message: 'Send a valid JSON object' } } });
   });
 
   it('scopes case-insensitive uniqueness to the project', () => {

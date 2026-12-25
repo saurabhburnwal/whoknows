@@ -29,3 +29,13 @@ test('detects duplicate folders only within a project, ignoring case and surroun
   assert.notEqual(systemKey(systems[0]), systemKey(systems[1]));
   assert.equal(systemKey(systems[3]), systemKey({ project: 'my TEAM', name: 'login' }));
 });
+
+test('groups equivalent Unicode spellings without losing accents', () => {
+  const composed = { project: 'Café', name: 'résumé', risk: 'high' };
+  const decomposed = { project: 'CAFE\u0301', name: 're\u0301sume\u0301', risk: 'high' };
+  const projects = groupProjects([composed, { ...decomposed, name: 'api' }]);
+  assert.equal(projects.length, 1);
+  assert.equal(projects[0].high, 2);
+  assert.equal(systemKey(composed), systemKey(decomposed));
+  assert.notEqual(systemKey(composed), systemKey({ ...composed, project: 'Cafe' }));
+});

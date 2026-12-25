@@ -43,13 +43,13 @@ export default function App() {
 
   useEffect(() => {
     function onKey(event) {
-      if (event.key !== 'Escape' || editing || importing || event.defaultPrevented) return;
-      if (!removing) setConfirmId(null);
-      setSelected([]);
+      if (event.key !== 'Escape' || editing || importing || removing || event.defaultPrevented) return;
+      if (confirmId) setConfirmId(null);
+      else setSelected([]);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editing, importing, removing]);
+  }, [editing, importing, removing, confirmId]);
 
   const projects = groupProjects(systems);
   const current = activeProject(projects, project);
@@ -82,7 +82,12 @@ export default function App() {
   }
 
   async function remove(id) {
-    await api(`/systems/${id}`, { method: 'DELETE' });
+    setRemoving(true);
+    try {
+      await api(`/systems/${id}`, { method: 'DELETE' });
+    } finally {
+      setRemoving(false);
+    }
     setSystems(all => all.filter(s => s._id !== id));
     if (current.systems.length === 1) {
       const remaining = projects.filter(p => p !== current);
@@ -90,7 +95,7 @@ export default function App() {
       setSelected([]);
     }
     setConfirmId(null);
-    addButton.current.focus();
+    requestAnimationFrame(() => addButton.current?.focus());
   }
 
   async function removeProject() {
@@ -157,7 +162,7 @@ export default function App() {
                 <span className="low">{counts.low} safe</span>
               </p>
               {current.name !== defaultProject && confirmId !== 'project' && (
-                <button className="remove-project" onClick={() => {
+                <button className="remove-project" disabled={removing} onClick={() => {
                   setRemoveError('');
                   setConfirmId('project');
                 }}><Icon name="trash" size={16} /> Remove project</button>

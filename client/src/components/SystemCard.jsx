@@ -55,6 +55,7 @@ export default function SystemCard({ system, affected, available, hasAbsences, c
         <div className="card-footer confirmation" role="group" aria-label={`Delete ${name}?`}
           onKeyDown={event => {
             if (event.key === 'Escape') {
+              event.preventDefault();
               if (!deleting) cancel();
             }
           }}>

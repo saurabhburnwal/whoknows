@@ -1,11 +1,11 @@
 export const defaultProject = 'My team';
 
 export function projectKey(name) {
-  return (name?.trim() || defaultProject).toLowerCase();
+  return (name?.trim() || defaultProject).toLowerCase().normalize();
 }
 
 export function systemKey({ project, name }) {
-  return JSON.stringify([projectKey(project), name.trim().toLowerCase()]);
+  return JSON.stringify([projectKey(project), name.trim().toLowerCase().normalize()]);
 }
 
 export function groupProjects(systems) {

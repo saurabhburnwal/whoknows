@@ -37,10 +37,10 @@ async function github(path) {
   ))) {
     throw failure(429, 'GitHub rate limit reached. Please try again later.');
   }
-  if (response.status === 404) {
-    if (/repository is empty/i.test(data?.message)) throw failure(422, noFolders);
-    throw failure(404, notFound);
+  if ((response.status === 404 || response.status === 409) && /repository is empty/i.test(data?.message)) {
+    throw failure(422, noFolders);
   }
+  if (response.status === 404) throw failure(404, notFound);
   if (!response.ok || !data) throw failure();
   return data;
 }
@@ -78,7 +78,7 @@ async function previewFolder(repo, branch, folder, readme) {
   const people = contributors(commits);
   if (!people.length) return null;
 
-  const name = folder.trim().slice(0, 60).trimEnd();
+  const name = folder.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
   if (!name) return null;
   return {
     project: repo.split('/')[1].slice(0, 60),

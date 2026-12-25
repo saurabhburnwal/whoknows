@@ -6,15 +6,13 @@ WhoKnows shows which parts of your work only one person knows, before that perso
 
 **[Try it live](https://whoknows-lvdn.onrender.com)** (the free server sleeps, so the first visit can take a minute)
 
-**[Watch the demo video](#demo-video)** (about 90 seconds, with captions and an AI voice)
-
-![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover, and the dark theme is switched on](docs/demo.gif)
-
 ## Demo video
 
-https://github.com/user-attachments/assets/67794c02-c812-477c-9b5e-4809266bfd3b
+**[Download the full demo](https://github.com/saurabhburnwal/whoknows/raw/refs/heads/main/docs/WhoKnows_demo.mp4)** (MP4, 1 min 36 sec, with captions and AI narration by Kokoro)
 
-The voice is an AI voice (Kokoro). If the player does not load, [download the video](docs/WhoKnows_demo.mp4).
+See what happens when Priya is away, import a GitHub project, copy a handover list, then sign in with the demo account to plan leave and check the alerts in dark mode.
+
+[![Preview of WhoKnows showing coverage gaps, a GitHub import, the handover list and dark mode. Open the full demo.](docs/demo.gif)](docs/WhoKnows_demo.mp4)
 
 ## The problem
 

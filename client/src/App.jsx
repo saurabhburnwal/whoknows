@@ -12,8 +12,8 @@ export default function App() {
 
   return (
     <main className="page">
-      <h1>Placement Tracker</h1>
-      <p>Keep every application and its deadline in one place.</p>
+      <h1>WhoKnows</h1>
+      <p>If someone is away tomorrow, what breaks?</p>
       <p role="status">{apiStatus}</p>
     </main>
   );

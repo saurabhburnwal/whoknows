@@ -1,6 +1,6 @@
-# Placement Tracker
+# WhoKnows
 
-A small MERN app that keeps job and internship applications, their status and their deadlines in one place.
+**If someone is away tomorrow, what breaks?** A small MERN app that shows which systems only one person knows, before that becomes a problem.
 
 ## Run it
 

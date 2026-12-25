@@ -129,7 +129,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 182 tests: 118 for the API, 46 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
+There are 183 tests: 118 for the API, 47 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -162,7 +162,7 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ### Other AI tools
 
-I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the people search, the commit shares, the full project names and the browser test were written with Claude Code, Codex and Antigravity.
+I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the people search, the commit shares, the full project names and the browser test were written with Claude Code, Codex and Antigravity. A separate AI session then reviewed the leave and commit share code. It found real faults, such as leave of over a year that showed no year, and a share of 57.5% shown as 57%. Both were fixed with a test.
 
 ## Known limitations
 

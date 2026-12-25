@@ -5,7 +5,7 @@ import RiskLabel from './RiskLabel.jsx';
 
 const names = new Intl.ListFormat('en', { type: 'conjunction' });
 
-export default function SystemCard({ system, affected, available, hasAbsences, confirming, onConfirm, onDelete, onEdit }) {
+export default function SystemCard({ system, project, affected, available, hasAbsences, confirming, onConfirm, onDelete, onEdit }) {
   const { _id, name, description, people, guideUrl, risk } = system;
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -36,7 +36,10 @@ export default function SystemCard({ system, affected, available, hasAbsences, c
     <article className={`card${dark ? ' dark' : ''}${faded ? ' faded' : ''}`}>
       <div className="card-heading">
         <span className="system-icon"><Icon name={systemIcon(name)} size={22} /></span>
-        <h3>{name}</h3>
+        <div>
+          {project && <p className="card-project">{project}</p>}
+          <h3>{name}</h3>
+        </div>
         <div className="actions">
           <button aria-label={`Edit ${name}`} title="Edit" onClick={() => onEdit(system)}><Icon name="edit" /></button>
           <button aria-label={`Delete ${name}`} title="Delete" ref={deleteButton}

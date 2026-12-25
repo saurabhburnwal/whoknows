@@ -2,6 +2,7 @@ const paths = {
   import: 'M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
   plus: 'M12 5v14M5 12h14',
   close: 'm6 6 12 12M6 18 18 6',
+  copy: 'M9 9h11v11H9ZM5 15H4V4h11v1',
   edit: 'm4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4',
   trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
   user: 'M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM5 20a7 6 0 0 1 14 0',

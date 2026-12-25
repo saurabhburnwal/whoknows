@@ -23,7 +23,6 @@ export function impact(systems, selected = []) {
   });
 
   return {
-    people: [...people.values()],
     away: [...absent].map(key => people.get(key)).filter(Boolean),
     uncovered: uncovered.sort((a, b) => a.localeCompare(b)),
     cards: cards.sort((a, b) => priority(a) - priority(b)

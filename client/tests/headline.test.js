@@ -34,3 +34,9 @@ test('shows two names and keeps every name in the accessible version', () => {
     full: 'nobody can fix Login, Payments, Search, Settings, Support or Tests.',
   });
 });
+
+test('counts systems instead of naming them when a long list spans projects', () => {
+  const names = ['api', 'docs', 'Login', 'Payments'];
+  assert.equal(headlineResult(names, 2).text, 'nobody can fix 4 things in 2 projects.');
+  assert.equal(headlineResult(names.slice(0, 2), 2).text, 'nobody can fix api or docs.');
+});

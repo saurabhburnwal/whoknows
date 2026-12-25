@@ -178,7 +178,13 @@ h1.result {
   color: white;
 }
 
-.summary { margin-bottom: 17px; flex-wrap: wrap; gap: 10px; }
+.picker .more { align-self: center; color: var(--blue); min-width: 0; padding: 8px; }
+
+.summary { margin-bottom: 17px; flex-wrap: wrap; gap: 10px 20px; }
+.summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-left: auto; }
+.summary-actions:empty { display: none; }
+.summary-actions .secondary { min-height: 38px; padding: 7px 13px; font-size: .9rem; }
+.summary-error { margin-bottom: 14px; }
 h2 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 800; }
 .summary h2 { display: flex; align-items: center; gap: 10px; }
 .summary h2 span {
@@ -231,6 +237,7 @@ h2 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 800; }
   height: 40px;
   flex: none;
 }
+.card-project { color: var(--muted); font-size: .8rem; font-weight: 600; }
 h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
 .actions { display: flex; margin: 0 -7px 0 auto; color: var(--muted); }
 .actions button, .dialog-heading button { width: 35px; height: 36px; }

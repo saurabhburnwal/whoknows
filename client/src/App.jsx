@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api/client.js';
 import { impact } from './utils/impact.js';
+import { rankPeople } from './utils/people.js';
 import { activeProject, defaultProject, groupProjects, projectKey } from './utils/projects.js';
 import ProjectTabs from './components/ProjectTabs.jsx';
+import ProjectSummary from './components/ProjectSummary.jsx';
 import Headline from './components/Headline.jsx';
 import SystemCard from './components/SystemCard.jsx';
 import SystemDialog from './components/SystemDialog.jsx';
@@ -12,8 +14,8 @@ import Icon from './components/Icon.jsx';
 export default function App() {
   const [systems, setSystems] = useState([]);
   const [project, setProject] = useState(defaultProject);
+  const [allProjects, setAllProjects] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [removeError, setRemoveError] = useState('');
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [selected, setSelected] = useState([]);
@@ -52,16 +54,26 @@ export default function App() {
   }, [editing, importing, removing, confirmId]);
 
   const projects = groupProjects(systems);
-  const current = activeProject(projects, project);
-  const { cards, uncovered, people, away } = impact(current.systems, selected);
+  const all = allProjects && projects.length > 1;
+  const current = all ? { all, name: 'All projects', systems } : activeProject(projects, project);
+  const { cards, uncovered, away } = impact(current.systems, selected);
   if (selected.length !== away.length) setSelected(away);
-  const counts = { high: 0, medium: 0, low: 0 };
-  for (const system of current.systems) counts[system.risk]++;
+  const gaps = cards.filter(card => card.affected && !card.available.length);
+  const gapProjects = new Set(gaps.map(card => projectKey(card.system.project))).size;
+  // Across all projects, a manager only needs what depends on one person.
+  const shown = !all ? cards : away.length ? gaps : cards.filter(card => card.system.risk === 'high');
 
   function showProject(name) {
     setProject(name);
-    if (projectKey(name) === projectKey(current.name)) return;
+    setAllProjects(false);
+    if (!all && projectKey(name) === projectKey(current.name)) return;
     setSelected([]);
+    setConfirmId(null);
+  }
+
+  function showAllProjects(names = []) {
+    setAllProjects(true);
+    setSelected(names);
     setConfirmId(null);
   }
 
@@ -77,7 +89,7 @@ export default function App() {
       body: JSON.stringify(fields),
     });
     setSystems(current => id ? current.map(s => s._id === id ? saved : s) : [...current, saved]);
-    showProject(saved.project);
+    if (!all || !id) showProject(saved.project);
     setEditing(null);
   }
 
@@ -89,7 +101,7 @@ export default function App() {
       setRemoving(false);
     }
     setSystems(all => all.filter(s => s._id !== id));
-    if (current.systems.length === 1) {
+    if (!all && current.systems.length === 1) {
       const remaining = projects.filter(p => p !== current);
       showProject(activeProject(remaining, defaultProject).name);
       setSelected([]);
@@ -100,15 +112,12 @@ export default function App() {
 
   async function removeProject() {
     setRemoving(true);
-    setRemoveError('');
     try {
       // Browsers resolve dot segments before sending the URL. The API trims the name.
       const name = /^\.{1,2}$/.test(current.name) ? ' ' + current.name : current.name;
       await api(`/projects/${encodeURIComponent(name)}`, { method: 'DELETE' });
       setSystems(all => all.filter(s => projectKey(s.project) !== projectKey(current.name)));
       showProject(activeProject(projects.filter(p => p !== current), defaultProject).name);
-    } catch (err) {
-      setRemoveError(err.message);
     } finally {
       setRemoving(false);
     }
@@ -133,8 +142,9 @@ export default function App() {
         </div>
       </header>
       <main className="wrap">
-        <ProjectTabs projects={projects} current={current.name} onSelect={showProject} disabled={removing} />
-        <Headline people={people} away={away} uncovered={uncovered}
+        <ProjectTabs projects={projects} current={current.name} all={all} disabled={removing}
+          onSelect={showProject} onAll={() => showAllProjects()} />
+        <Headline people={rankPeople(current.systems)} away={away} uncovered={uncovered} projects={gapProjects}
           onPick={name => setSelected(away.includes(name) ? away.filter(p => p !== name) : [...away, name])} />
         {status === 'loading' && <p className="notice" role="status">Loading systems…</p>}
         {status === 'error' && (
@@ -151,36 +161,17 @@ export default function App() {
           </div>
         ) : (
           <section aria-labelledby="systems-heading">
-            <div className="summary">
-              <h2 id="systems-heading">
-                {projects.length === 1 && current.name !== defaultProject ? current.name : 'Systems'}
-                <span>{cards.length}</span>
-              </h2>
-              <p className="counts">
-                <span className="high">{counts.high} high risk</span>
-                <span className="medium">{counts.medium} medium</span>
-                <span className="low">{counts.low} safe</span>
+            <ProjectSummary key={current.name} current={current} onlyProject={projects.length === 1} shown={shown.length}
+              away={away} gaps={gaps.map(card => card.system)} removing={removing}
+              confirming={confirmId === 'project'} onConfirm={setConfirmId} onRemove={removeProject} />
+            {!shown.length && (
+              <p className="notice">
+                {away.length ? 'Nothing to hand over. Someone else knows every system.' : 'No system depends on only one person.'}
               </p>
-              {current.name !== defaultProject && confirmId !== 'project' && (
-                <button className="remove-project" disabled={removing} onClick={() => {
-                  setRemoveError('');
-                  setConfirmId('project');
-                }}><Icon name="trash" size={16} /> Remove project</button>
-              )}
-            </div>
-            {confirmId === 'project' && (
-              <div className="confirmation project-confirmation" role="group" aria-label="Remove project">
-                <strong>Remove “{current.name}” and {cards.length} {cards.length === 1 ? 'system' : 'systems'}?</strong>
-                <button autoFocus disabled={removing} onClick={() => setConfirmId(null)}>Cancel</button>
-                <button className="danger" disabled={removing} onClick={removeProject}>
-                  {removing ? 'Removing…' : removeError ? 'Try again' : 'Remove project'}
-                </button>
-                {removeError && <p className="error" role="alert">{removeError}</p>}
-              </div>
             )}
             <div className="grid" inert={removing}>
-              {cards.map(card => (
-                <SystemCard key={card.system._id} {...card} hasAbsences={away.length > 0}
+              {shown.map(card => (
+                <SystemCard key={card.system._id} {...card} project={all ? card.system.project : null} hasAbsences={away.length > 0}
                   confirming={confirmId === card.system._id} onConfirm={setConfirmId}
                   onDelete={remove} onEdit={openEditor} />
               ))}
@@ -188,7 +179,8 @@ export default function App() {
           </section>
         ))}
       </main>
-      {editing && <SystemDialog system={editing} project={current.name} projects={projects}
+      {editing && <SystemDialog system={editing} projects={projects}
+        project={editing.project ?? (all ? defaultProject : current.name)}
         onSave={save} onClose={() => setEditing(null)} />}
       {importing && (
         <ImportDialog systems={systems} onClose={() => setImporting(false)}

@@ -2,7 +2,7 @@
   --paper: #f4f6f8;
   --ink: #17212b;
   --blue: #1f5eff;
-  --red: #d92d20;
+  --red: #b42318;
   --amber: #b54708;
   --green: #067647;
   --muted: #596776;
@@ -97,11 +97,11 @@ main { padding-bottom: 64px; }
   margin-bottom: 17px;
 }
 
-.hero { text-align: center; padding: clamp(42px, 4.6vw, 72px) 0 50px; }
+.hero { text-align: center; padding: 28px 0 26px; }
 .question { position: relative; display: grid; align-items: center; }
 h1 {
   font-family: 'Bricolage Grotesque', Figtree, Arial, sans-serif;
-  font-size: clamp(2.2rem, 5.35vw, 4.55rem);
+  font-size: clamp(2.2rem, 5.35vw, 3.75rem);
   max-width: 74%;
   margin-inline: auto;
   font-weight: 800;
@@ -119,9 +119,10 @@ h1 span::after {
 }
 h1.result {
   font-size: clamp(1.75rem, 4vw, 3.3rem);
-  min-height: min(11.235vw, 9.555rem);
+  min-height: min(11.235vw, 7.875rem);
   align-content: center;
 }
+h1.result br { display: none; }
 .calendar, .plane { position: absolute; pointer-events: none; }
 .calendar { width: 11%; left: 1%; top: 17%; }
 .plane { width: 14%; right: -1%; top: 12%; }
@@ -133,7 +134,7 @@ h1.result {
   justify-content: center;
   gap: 18px;
   position: relative;
-  margin: 34px auto 0;
+  margin: 20px auto 0;
 }
 .hint {
   position: absolute;
@@ -244,7 +245,7 @@ h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; line-height:
 .actions button:hover, .dialog-heading button:hover { color: var(--blue); background: var(--blue-wash); }
 .actions button:last-child:hover { color: #d92d20; background: #fff0ee; }
 .description { margin-top: 14px; color: var(--muted); white-space: pre-wrap; }
-.tags { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 18px 0 21px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 12px 0 14px; }
 .tags li, .tag-input button {
   padding: 4px 10px;
   gap: 5px;
@@ -272,12 +273,12 @@ h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -.035em; line-height:
   gap: 5px;
 }
 .guide { font-size: .865rem; font-weight: 500; color: var(--muted); gap: 5px; }
-a.guide { color: var(--blue); text-decoration: none; font-weight: 700; }
+a.guide { padding-block: 5px; color: var(--blue); text-decoration: none; font-weight: 700; }
 a.guide:hover { text-decoration: underline; }
 .confirmation strong { flex: 1 1 100px; }
 .confirmation button { padding: 8px 10px; min-height: 36px; font-size: .9rem; }
 .confirmation .error { width: 100%; }
-.faded:not(:hover, :focus-within) { opacity: .79; }
+.faded:not(:hover, :focus-within) { background: #fafbfc; }
 .dark {
   --muted: #c1ccda;
   --border: #3a4756;

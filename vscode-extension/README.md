@@ -5,13 +5,14 @@ person knows its folder. Hover to see the full folder path and commit counts.
 
 WhoKnows reads the latest 100 local commits that touched the containing folder
 or its descendants. A file at the repository root covers the whole repository
-and is saved as `repo/.`. Bot names are ignored. A person qualifies with at
+and uses `.` as the folder path. Bot names are ignored. A person qualifies with at
 least 10% of the remaining commits. If nobody qualifies, the top author is used.
 
 Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
-Only Save sends folder data, consisting of the repository-relative system name,
-a description of the commit sample, and the qualifying author names. Open
-launches the web app. Local analysis works without a running server.
+Only Save sends data. It sends the repository name as `project` and the relative
+folder path as `name` (up to 60 characters each), along with a description of
+the commit sample and the qualifying author names. Open launches the web app.
+Local analysis works without a running server.
 
 ## Run with F5
 

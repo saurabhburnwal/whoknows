@@ -34,15 +34,20 @@ function configuredUrl(key) {
   vscode.window.showErrorMessage(`Set whoknows.${key} to a valid HTTP or HTTPS URL.`);
 }
 
+function limitedName(value) {
+  return value.trim().slice(0, 60).replace(/\p{Surrogate}$/u, '').trimEnd();
+}
+
 async function saveFolder({ repository, path, people, commits }) {
   const url = configuredUrl('apiUrl');
   if (!url) return;
   url.pathname = url.pathname.replace(/\/+$/, '') + '/api/systems';
   url.search = '';
-  // Reserve space for the folder even when the repository name is long.
-  const project = repository.slice(0, 59 - Math.min(path.length, 20));
-  const name = `${project}/${path}`.slice(0, 60).trimEnd();
+  const project = limitedName(repository);
+  const name = limitedName(path);
+  const label = `${project}/${name}`;
   const system = {
+    project,
     name,
     description: commits === 1 ? 'Based on the last local Git commit' : `Based on the last ${commits} local Git commits`,
     people: people.map(person => person.name),
@@ -62,12 +67,16 @@ async function saveFolder({ repository, path, people, commits }) {
     return;
   }
 
-  if (response.ok) {
-    vscode.window.showInformationMessage(`Saved ${name} to WhoKnows.`);
+  if (response.status === 201) {
+    vscode.window.showInformationMessage(`Saved ${label} to WhoKnows.`);
+  } else if (response.ok) {
+    vscode.window.showErrorMessage('WhoKnows did not confirm the save. Check whoknows.apiUrl.');
   } else if (response.status === 409) {
-    vscode.window.showInformationMessage(`${name} is already saved in WhoKnows.`);
+    vscode.window.showInformationMessage(`${label} is already saved in WhoKnows.`);
   } else {
-    vscode.window.showErrorMessage(`WhoKnows could not save this folder (HTTP ${response.status}).`);
+    const body = await response.json().catch(() => null);
+    const detail = body?.error?.message || `HTTP ${response.status}`;
+    vscode.window.showErrorMessage(`WhoKnows could not save this folder. ${detail}`);
   }
 }
 

@@ -129,7 +129,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 183 tests: 118 for the API, 47 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
+There are 186 tests: 121 for the API, 47 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -172,7 +172,7 @@ I also used Claude Code. It built the "All projects" view and the handover list,
 - Commits are only a hint about who knows the code, so check an import before you rely on it and edit the names if needed.
 - Every commit counts the same, whatever its size. In Time2Travel's `travelRoadmap` folder, one person made 37% of the commits but 69% of the line changes. GitHub needs one extra request per commit to give sizes, up to 800 instead of 10 for one import. Lines can mislead too, for example when a tool reformats files. The next step would be to combine both in the VS Code extension, which reads Git locally.
 - An import reads up to 8 top-level folders and the latest 100 commits in each.
-- Someone who uses two different names in Git counts as two people. The import shows GitHub usernames and the extension shows the names in Git, so the same person can be `kdeldycke` in one and `Kevin Deldycke` in the other. For now, edit the names by hand. A list of aliases would fix it.
+- Someone who uses two different names in Git can still count as two people. An import joins them only when a commit without a GitHub account has the same Git name as exactly one account in that folder. The import shows GitHub usernames and the extension shows the names in Git, so the same person can be `kdeldycke` in one and `Kevin Deldycke` in the other. For now, edit the names by hand. A list of aliases would fix it.
 - Without a token, GitHub allows 60 requests an hour, which is about 6 imports. Add `GITHUB_TOKEN` to `server/.env` for more.
 
 ## What I would build next

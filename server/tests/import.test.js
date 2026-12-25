@@ -130,6 +130,29 @@ describe('POST /api/import/preview', () => {
     expect(res.body[0].shares).toEqual([90, 10]);
   });
 
+  const signed = (name, login) => ({ author: login ? { login, type: 'User' } : null, commit: { author: { name } } });
+
+  it('counts commits without an account for the person with the same Git name, so one person is not two', async () => {
+    repository([directory('ext')], () => [
+      ...Array(8).fill(signed('Kenneth Reitz', 'kennethreitz')), ...Array(2).fill(signed(' kenneth reitz ')),
+    ]);
+    const [folder] = (await preview()).body;
+    expect(folder).toMatchObject({ people: ['kennethreitz'], shares: [100], risk: 'high' });
+  });
+
+  it('still skips bots and blank names when an account uses the same Git name', async () => {
+    repository([directory('ext')], () => [
+      signed('Build Bot', 'asha'), signed(' ', 'asha'), signed('Ravi', 'ravi'), signed('Ravi', 'ravi'),
+      ...Array(5).fill(signed('Build Bot')), ...Array(5).fill(signed(' ')),
+    ]);
+    expect((await preview()).body[0]).toMatchObject({ people: ['asha', 'ravi'], shares: [50, 50] });
+  });
+
+  it('does not guess when two accounts use the same Git name', async () => {
+    repository([directory('ext')], () => [signed('Sam', 'sam-one'), signed('Sam', 'sam-two'), signed('Sam', 'sam-one'), signed('Sam')]);
+    expect((await preview()).body[0].people).toEqual(['sam-one', 'sam-two', 'Sam']);
+  });
+
   it('uses exactly ten requests for eight visible folders and falls back to the top author', async () => {
     const folders = Array.from({ length: 10 }, (_, i) => directory(i + 'x'.repeat(80)));
     const history = Array.from({ length: 20 }, (_, i) => commit('user' + i));

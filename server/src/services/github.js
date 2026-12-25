@@ -56,7 +56,22 @@ async function github(path) {
   return data;
 }
 
+// GitHub leaves out the account when a commit has an email it does not know. If the same Git name
+// belongs to exactly one account in this folder, the commit is counted for that account.
+function accountsByGitName(commits) {
+  const accounts = new Map();
+  for (const entry of commits) {
+    const name = entry?.commit?.author?.name;
+    const login = entry?.author?.login;
+    if (!login || typeof name !== 'string') continue;
+    const key = name.trim().toLowerCase();
+    accounts.set(key, accounts.has(key) && accounts.get(key) !== login ? null : login);
+  }
+  return accounts;
+}
+
 function contributors(commits) {
+  const accounts = accountsByGitName(commits);
   const authors = new Map();
   let total = 0;
   for (const entry of commits) {
@@ -64,8 +79,9 @@ function contributors(commits) {
     const { author, commit } = entry;
     const name = author?.login || commit?.author?.name;
     if (name != null && typeof name !== 'string') throw failure();
-    const displayName = name?.trim();
-    if (!displayName || author?.type === 'Bot' || /(\[bot\]|[-_ ]bot|^bot|^dependabot)$/i.test(displayName)) continue;
+    const trimmed = name?.trim();
+    if (!trimmed || author?.type === 'Bot' || /(\[bot\]|[-_ ]bot|^bot|^dependabot)$/i.test(trimmed)) continue;
+    const displayName = author?.login ? trimmed : accounts.get(trimmed.toLowerCase()) || trimmed;
     const key = displayName.toLowerCase();
     const person = authors.get(key) || { name: displayName, count: 0 };
     person.count++;

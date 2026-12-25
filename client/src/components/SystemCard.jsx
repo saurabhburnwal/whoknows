@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react';
+import { systemIcon } from '../utils/systemIcon.js';
 import Icon from './Icon.jsx';
 import RiskLabel from './RiskLabel.jsx';
 
 const names = new Intl.ListFormat('en', { type: 'conjunction' });
 
-export default function SystemCard({ system, affected, available, person, confirming, onConfirm, onDelete, onEdit }) {
+export default function SystemCard({ system, affected, available, hasAbsences, confirming, onConfirm, onDelete, onEdit }) {
   const { _id, name, description, people, guideUrl, risk } = system;
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const deleteButton = useRef(null);
   const dark = affected && !available.length;
-  const faded = person && !affected;
+  const faded = hasAbsences && !affected;
   const label = affected
     ? dark ? 'Nobody can fix this' : `${names.format(available)} can cover`
     : null;
@@ -34,7 +35,7 @@ export default function SystemCard({ system, affected, available, person, confir
   return (
     <article className={`card${dark ? ' dark' : ''}${faded ? ' faded' : ''}`}>
       <div className="card-heading">
-        <span className="system-icon"><Icon name={name.toLowerCase()} size={22} /></span>
+        <span className="system-icon"><Icon name={systemIcon(name)} size={22} /></span>
         <h3>{name}</h3>
         <div className="actions">
           <button aria-label={`Edit ${name}`} title="Edit" onClick={() => onEdit(system)}><Icon name="edit" /></button>
@@ -45,7 +46,7 @@ export default function SystemCard({ system, affected, available, person, confir
       {description && <p className="description">{description}</p>}
       <ul className="tags" aria-label="People who know this system">
         {people.map(p => (
-          <li key={p} className={p.toLowerCase() === person?.toLowerCase() ? 'away' : ''}>
+          <li key={p} className={available.includes(p) ? '' : 'away'}>
             <Icon name="user" size={15} />{p}
           </li>
         ))}
@@ -54,7 +55,6 @@ export default function SystemCard({ system, affected, available, person, confir
         <div className="card-footer confirmation" role="group" aria-label={`Delete ${name}?`}
           onKeyDown={event => {
             if (event.key === 'Escape') {
-              event.preventDefault();
               if (!deleting) cancel();
             }
           }}>

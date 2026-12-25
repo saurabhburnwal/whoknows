@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import System from '../models/System.js';
+import System, { defaultProject, nameCollation, projectLimit } from '../models/System.js';
 
-const fields = ['name', 'description', 'people', 'guideUrl'];
+const fields = ['name', 'project', 'description', 'people', 'guideUrl'];
 
 function httpError(status, message) {
   return Object.assign(new Error(message), { status });
@@ -45,5 +45,16 @@ export async function updateSystem(req, res) {
 export async function deleteSystem(req, res) {
   const system = await System.findByIdAndDelete(systemId(req.params.id));
   if (!system) throw httpError(404, 'System not found');
+  res.status(204).end();
+}
+
+export async function deleteProject(req, res) {
+  const project = req.params.name.trim();
+  if (!project || project.length > projectLimit) throw httpError(400, 'Invalid project name');
+  if (project.localeCompare(defaultProject, 'en', { sensitivity: 'accent' }) === 0) {
+    throw httpError(400, 'My team cannot be removed');
+  }
+  const result = await System.deleteMany({ project }).collation(nameCollation);
+  if (!result.deletedCount) throw httpError(404, 'Project not found');
   res.status(204).end();
 }

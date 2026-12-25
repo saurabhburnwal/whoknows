@@ -7,9 +7,17 @@ function validGuideUrl(value) {
 }
 
 export const nameCollation = { locale: 'en', strength: 2 };
+export const defaultProject = 'My team';
+export const projectLimit = 60;
 const peopleRequired = 'At least one person must know the system';
 
 const systemSchema = new mongoose.Schema({
+  project: {
+    type: String, cast: false, default: defaultProject,
+    set: value => typeof value === 'string' ? value.trim() || defaultProject : value,
+    required: [true, 'Project must be text'],
+    maxlength: [projectLimit, 'Project can be at most 60 characters'],
+  },
   name: {
     type: String, cast: false, trim: true,
     required: [true, 'Name is required'],
@@ -45,8 +53,8 @@ const systemSchema = new mongoose.Schema({
   },
 }, { toJSON: { virtuals: true }, id: false });
 
-systemSchema.index({ name: 1 }, {
-  name: 'unique_system_name_ignore_case',
+systemSchema.index({ project: 1, name: 1 }, {
+  name: 'unique_project_system_name_ignore_case',
   unique: true,
   collation: nameCollation,
 });

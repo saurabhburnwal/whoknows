@@ -43,11 +43,11 @@ describe('POST /api/import/preview', () => {
     const res = await preview('https://github.com/team/project/');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
-      { name: 'project/web app', people: ['Priya', 'Arjun'], risk: 'low', guideUrl: guide,
+      { project: 'project', name: 'web app', people: ['Priya', 'Arjun'], risk: 'low', guideUrl: guide,
         description: 'Based on the last 100 commits' },
-      { name: 'project/api', people: ['Priya'], risk: 'high', guideUrl: null,
+      { project: 'project', name: 'api', people: ['Priya'], risk: 'high', guideUrl: null,
         description: 'Based on the last commit' },
-      { name: 'project/docs', people: ['Priya', 'Arjun'], risk: 'medium', guideUrl: null,
+      { project: 'project', name: 'docs', people: ['Priya', 'Arjun'], risk: 'medium', guideUrl: null,
         description: 'Based on the last 100 commits' },
     ]);
     for (const [url, options] of fetch.mock.calls) {
@@ -81,12 +81,28 @@ describe('POST /api/import/preview', () => {
     const res = await preview();
     expect(res.body).toHaveLength(8);
     res.body.forEach((folder, i) => {
-      expect(folder.name).toBe(('project/' + folders[i].path).slice(0, 60));
+      expect(folder.name).toBe(folders[i].path.slice(0, 60));
       expect(folder.people).toEqual(['user7']);
     });
     expect(fetch).toHaveBeenCalledTimes(10);
     expect(fetch.mock.calls.slice(2).map(([url]) => new URL(url).searchParams.get('path')))
       .toEqual(folders.slice(0, 8).map(folder => folder.path));
+  });
+
+  it('limits project and folder separately without shortening GitHub paths', async () => {
+    const repo = 'team/' + 'r'.repeat(75);
+    const path = 'f'.repeat(80);
+    fetch.mockResolvedValueOnce(Response.json({ default_branch: 'main', private: false }))
+      .mockResolvedValueOnce(Response.json({ tree: [directory(path), file(path + '/README.md')] }))
+      .mockResolvedValueOnce(Response.json([commit('Sam')]));
+    const res = await preview(repo);
+    expect(res.body[0]).toMatchObject({
+      project: 'r'.repeat(60), name: 'f'.repeat(60),
+      guideUrl: `https://github.com/${repo}/blob/main/${path}/README.md`,
+    });
+    const url = new URL(fetch.mock.calls[2][0]);
+    expect(url.pathname).toBe(`/repos/${repo}/commits`);
+    expect(url.searchParams.get('path')).toBe(path);
   });
 
   it('uses only returned direct README files even on a truncated tree', async () => {

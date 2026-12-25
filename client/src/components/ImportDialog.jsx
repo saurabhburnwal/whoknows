@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
+import { systemKey } from '../utils/projects.js';
 import Dialog from './Dialog.jsx';
 import RiskLabel from './RiskLabel.jsx';
 
-export default function ImportDialog({ systems, onAdded, onClose }) {
+export default function ImportDialog({ systems, onAdded, onComplete, onClose }) {
   const [repo, setRepo] = useState('');
   const [folders, setFolders] = useState([]);
   const [step, setStep] = useState('input');
   const [error, setError] = useState('');
   const [counts, setCounts] = useState({ added: 0, skipped: 0 });
   const controller = useRef(null);
+  const needsRefresh = useRef(false);
   const checking = step === 'checking';
   const saving = step === 'saving';
   const high = folders.filter(folder => folder.risk === 'high').length;
@@ -36,17 +38,17 @@ export default function ImportDialog({ systems, onAdded, onClose }) {
   async function save() {
     setStep('saving');
     setError('');
-    const existing = new Set(systems.map(s => s.name.toLowerCase()));
+    const existing = new Set(systems.map(systemKey));
     let { added, skipped } = counts;
     for (const folder of folders.slice(added + skipped)) {
-      const { name, description, people, guideUrl } = folder;
-      const key = name.toLowerCase();
+      const { project, name, description, people, guideUrl } = folder;
+      const key = systemKey(folder);
       if (existing.has(key)) {
         skipped++;
       } else {
         try {
           const saved = await api('/systems', {
-            method: 'POST', body: JSON.stringify({ name, description, people, guideUrl }),
+            method: 'POST', body: JSON.stringify({ project, name, description, people, guideUrl }),
           });
           existing.add(key);
           onAdded(saved);
@@ -57,12 +59,15 @@ export default function ImportDialog({ systems, onAdded, onClose }) {
             setStep('preview');
             return;
           }
+          // Another client may already have saved a folder missing from our local list.
+          needsRefresh.current = true;
           skipped++;
         }
       }
       setCounts({ added, skipped });
     }
     setStep('done');
+    onComplete(folders[0].project, needsRefresh.current);
   }
 
   return (
@@ -92,6 +97,7 @@ export default function ImportDialog({ systems, onAdded, onClose }) {
       ) : (
         <>
           <p role="status" className="import-summary">
+            Project {folders[0].project} ·{' '}
             {high} of {folders.length} {folders.length === 1 ? 'folder' : 'folders'} {high === 1 ? 'depends' : 'depend'} on one person.
           </p>
           <ul className="import-list" aria-label="Folder preview" tabIndex={0}>

@@ -10,6 +10,7 @@ export function errorHandler(err, req, res, next) {
   if (err.name === 'ValidationError') {
     const messages = Object.values(err.errors).map(error => {
       if (error.name !== 'CastError') return error.message;
+      if (error.path === 'project') return 'Project must be text';
       if (error.path.startsWith('people')) return 'People must be a list of names';
       if (error.path === 'guideUrl') return 'Guide URL must be a valid HTTP or HTTPS link';
       return error.path === 'name' ? 'Name must be text' : 'Description must be text';

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Dialog from './Dialog.jsx';
 import Icon from './Icon.jsx';
 
-export default function SystemDialog({ system, onSave, onClose }) {
+export default function SystemDialog({ system, project, projects, onSave, onClose }) {
   const personInput = useRef(null);
   const [people, setPeople] = useState(system.people || []);
   const [error, setError] = useState('');
@@ -35,6 +35,7 @@ export default function SystemDialog({ system, onSave, onClose }) {
     try {
       await onSave({
         name: fields.get('name'),
+        project: fields.get('project').trim(),
         description: fields.get('description'),
         people: names,
         guideUrl: fields.get('guideUrl'),
@@ -52,6 +53,12 @@ export default function SystemDialog({ system, onSave, onClose }) {
           <label>Name
             <input name="name" required maxLength={60} defaultValue={system.name} />
           </label>
+          <label>Project
+            <input name="project" maxLength={60} defaultValue={project} list="projects" placeholder="My team" />
+          </label>
+          <datalist id="projects">
+            {projects.map(({ name }) => <option key={name} value={name} />)}
+          </datalist>
           <label>Description <span>(optional)</span>
             <textarea name="description" rows="3" maxLength={200} defaultValue={system.description} />
           </label>

@@ -5,7 +5,8 @@ function priority(card) {
   return card.available.length ? 1 : 0;
 }
 
-export function impact(systems, selected) {
+export function impact(systems, selected = []) {
+  const absent = new Set(selected.map(name => name.toLowerCase()));
   const people = new Map();
   const uncovered = [];
   const cards = systems.map(system => {
@@ -14,7 +15,7 @@ export function impact(systems, selected) {
     for (const name of system.people) {
       const key = name.toLowerCase();
       if (!people.has(key)) people.set(key, name);
-      if (key === selected?.toLowerCase()) affected = true;
+      if (absent.has(key)) affected = true;
       else available.push(name);
     }
     if (affected && !available.length) uncovered.push(system.name);
@@ -23,7 +24,7 @@ export function impact(systems, selected) {
 
   return {
     people: [...people.values()],
-    person: people.get(selected?.toLowerCase()),
+    away: [...absent].map(key => people.get(key)).filter(Boolean),
     uncovered: uncovered.sort((a, b) => a.localeCompare(b)),
     cards: cards.sort((a, b) => priority(a) - priority(b)
       || riskOrder[a.system.risk] - riskOrder[b.system.risk]),

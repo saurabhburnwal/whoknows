@@ -1,6 +1,6 @@
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
-import System, { nameCollation } from './models/System.js';
+import System, { defaultProject, nameCollation } from './models/System.js';
 
 const examples = [
   { name: 'Payments', people: ['Priya'] },
@@ -15,7 +15,8 @@ try {
   await connectDb(env.mongoUri);
   await System.init();
   for (const example of examples) {
-    await System.updateOne({ name: example.name }, { $setOnInsert: example }, {
+    const key = { project: defaultProject, name: example.name };
+    await System.updateOne(key, { $setOnInsert: { ...example, ...key } }, {
       upsert: true, runValidators: true, collation: nameCollation,
     });
   }

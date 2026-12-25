@@ -1,4 +1,17 @@
 const alternatives = new Intl.ListFormat('en-GB', { type: 'disjunction' });
+const names = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
+export function headline(away, uncovered) {
+  const verb = away.length > 1 ? 'are' : 'is';
+  const subject = away.length > 2
+    ? names.format([away[0], away[1], `${away.length - 2} more`])
+    : names.format(away);
+  const result = headlineResult(uncovered);
+  return {
+    subject, verb, text: result.text,
+    full: `If ${names.format(away)} ${verb} away tomorrow, ${result.full ?? result.text}`,
+  };
+}
 
 export function headlineResult(uncovered) {
   if (!uncovered.length) return { text: 'everything is covered.' };

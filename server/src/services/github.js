@@ -78,10 +78,10 @@ async function previewFolder(repo, branch, folder, readme) {
   const people = contributors(commits);
   if (!people.length) return null;
 
-  // Leave room for the folder even when the repository name alone exceeds 60 characters.
-  const project = repo.split('/')[1].slice(0, 59 - Math.min(folder.length, 20));
-  const name = `${project}/${folder}`.slice(0, 60).trimEnd();
+  const name = folder.trim().slice(0, 60).trimEnd();
+  if (!name) return null;
   return {
+    project: repo.split('/')[1].slice(0, 60),
     name,
     description: commits.length === 1 ? 'Based on the last commit' : `Based on the last ${commits.length} commits`,
     people,

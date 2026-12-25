@@ -16,14 +16,21 @@ const paths = {
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
   'email alerts': 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM2 7l10 7L22 7',
   deployments: 'M6 13C8 5 15 2 21 3c1 6-2 13-10 15ZM8 9 4 10l-2 4 5-1m8 3-1 4-4 2 1-5m6-9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM6 17l-3 4 4-2',
-  system: 'm2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+  flask: 'M8 3h8M10 3v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3M7.5 14h9',
+  code: 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  puzzle: 'M4 4h5a3 3 0 1 1 6 0h5v5a3 3 0 1 1 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 0 0-6Z',
+  window: 'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM2 10h20M6 7h.1M10 7h.1',
+  server: 'M3 4h18v6H3ZM3 14h18v6H3ZM7 7h.1M7 17h.1M12 10v4',
+  terminal: 'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM6 9l3 3-3 3m6 0h5',
+  database: 'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0Zm0 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0M7 11.8h.1M7 17.8h.1',
+  folder: 'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z',
 };
 
 export default function Icon({ name, size = 18 }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"
       fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d={Object.hasOwn(paths, name) ? paths[name] : paths.system} />
+      <path d={Object.hasOwn(paths, name) ? paths[name] : paths.folder} />
     </svg>
   );
 }

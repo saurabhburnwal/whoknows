@@ -60,6 +60,43 @@ button:disabled { cursor: wait; opacity: .65; }
 .brand img { transform: rotate(-7deg); }
 main { padding-bottom: 64px; }
 
+.project-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-top: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.project-tabs button {
+  flex: none;
+  padding: 12px;
+  color: var(--muted);
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.project-tabs button:focus-visible { outline-offset: -3px; }
+.project-tabs button:hover, .project-tabs [aria-current] { color: var(--blue); }
+.project-tabs [aria-current] { border-color: var(--blue); }
+.project-tabs span {
+  border-radius: 12px;
+  padding: 2px 7px;
+  font-size: .78rem;
+  background: var(--wash, #e5eaf0);
+  color: var(--tone, var(--muted));
+}
+.remove-project { color: var(--red); font-size: .9rem; min-height: 36px; }
+.project-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 14px;
+  margin-bottom: 17px;
+}
+
 .hero { text-align: center; padding: clamp(42px, 4.6vw, 72px) 0 50px; }
 .question { position: relative; display: grid; align-items: center; }
 h1 {
@@ -92,7 +129,7 @@ h1.result {
   display: flex;
   flex-wrap: wrap;
   width: fit-content;
-  max-width: calc(100% - 320px);
+  max-width: calc(100% - 390px);
   justify-content: center;
   gap: 18px;
   position: relative;

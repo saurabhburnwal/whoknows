@@ -18,8 +18,18 @@ describe('systems API', () => {
     const insert = vi.spyOn(System.collection, 'insertOne').mockResolvedValue({});
     const response = await request('POST', '', { ...system, guideUrl });
     expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({ people: ['Sam'], risk: 'high' });
+    expect(response.body).toMatchObject({ project: 'My team', people: ['Sam'], risk: 'high' });
     expect(insert.mock.calls[0][0]).not.toHaveProperty('risk');
+  });
+
+  it('trims project names and allows moving back to My team with a blank project', async () => {
+    vi.spyOn(System.collection, 'insertOne').mockResolvedValue({});
+    const project = 'a'.repeat(60);
+    const created = await request('POST', '', { ...system, project: `  ${project}  ` });
+    expect(created.body.project).toBe(project);
+    vi.spyOn(System, 'findById').mockResolvedValue(System.hydrate({ _id: id, ...system, project: 'Web' }));
+    vi.spyOn(System.collection, 'updateOne').mockResolvedValue({ matchedCount: 1 });
+    expect((await request('PATCH', '/' + id, { project: '  ' })).body.project).toBe('My team');
   });
 
   it('returns risk on list and recomputes it when a guide is added or removed', async () => {
@@ -48,6 +58,9 @@ describe('systems API', () => {
     [{ name: undefined }, 'Name is required'],
     [{ name: '  ' }, 'Name is required'],
     [{ name: 'a'.repeat(61) }, 'Name can be at most 60 characters'],
+    [{ project: 42 }, 'Project must be text'],
+    [{ project: null }, 'Project must be text'],
+    [{ project: 'a'.repeat(61) }, 'Project can be at most 60 characters'],
     [{ description: 'a'.repeat(201) }, 'Description can be at most 200 characters'],
     [{ people: null }, 'At least one person must know the system'],
     [{ people: ['Sam', ' '] }, 'Names of people cannot be blank'],
@@ -57,11 +70,11 @@ describe('systems API', () => {
     expect(response).toEqual({ status: 400, body: { error: { message } } });
   });
 
-  it('uses a case-insensitive unique index on system names', () => {
-    expect(System.schema.indexes()).toContainEqual([
-      { name: 1 },
+  it('scopes case-insensitive uniqueness to the project', () => {
+    expect(System.schema.indexes().filter(([, options]) => options.unique)).toEqual([[
+      { project: 1, name: 1 },
       expect.objectContaining({ unique: true, collation: { locale: 'en', strength: 2 } }),
-    ]);
+    ]]);
   });
 
   const conflict = {
@@ -69,14 +82,32 @@ describe('systems API', () => {
   };
 
   it('returns the same conflict for creation and renaming', async () => {
-    const duplicate = Object.assign(new Error(), { code: 11000, keyPattern: { name: 1 } });
+    const duplicate = Object.assign(new Error(), { code: 11000, keyPattern: { project: 1, name: 1 } });
     vi.spyOn(System.collection, 'insertOne').mockRejectedValue(duplicate);
     vi.spyOn(System, 'findById').mockResolvedValue(System.hydrate({ _id: id, ...system }));
     vi.spyOn(System.collection, 'updateOne').mockRejectedValue(duplicate);
     expect(await request('POST', '', { ...system, name: 'payments' })).toEqual(conflict);
     expect(await request('PATCH', '/' + id, { name: 'PAYMENTS' })).toEqual(conflict);
+    expect(await request('PATCH', '/' + id, { project: 'Web' })).toEqual(conflict);
     const invalid = await request('PUT', '/' + id, { people: [' '] });
     expect(invalid.body.error.message).toBe('Names of people cannot be blank');
+  });
+
+  const removeProject = name => apiRequest('DELETE', '/api/projects/' + encodeURIComponent(name));
+
+  it.each(['My team', ' my TEAM ', '  ', 'a'.repeat(61)])('rejects project removal for %j', async name => {
+    const remove = vi.spyOn(System.collection, 'deleteMany').mockResolvedValue({});
+    expect((await removeProject(name)).status).toBe(400);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('deletes an exact project with case-insensitive collation and reports missing projects', async () => {
+    const remove = vi.spyOn(System.collection, 'deleteMany')
+      .mockResolvedValueOnce({ deletedCount: 2 }).mockResolvedValueOnce({ deletedCount: 0 });
+    expect((await removeProject(' Web.*/API ')).status).toBe(204);
+    expect(remove.mock.calls[0][0]).toEqual({ project: 'Web.*/API' });
+    expect(remove.mock.calls[0][1].collation).toEqual({ locale: 'en', strength: 2 });
+    expect((await removeProject('missing')).status).toBe(404);
   });
 
   const testUri = process.env.MONGODB_URI_TEST?.trim();
@@ -90,8 +121,16 @@ describe('systems API', () => {
       const payments = await request('POST', '', { ...system, name: 'Payments' });
       expect(payments.body.name).toBe('Payments');
       expect(await request('POST', '', { ...system, name: 'payments' })).toEqual(conflict);
+      const other = await request('POST', '', { ...system, name: 'Payments', project: 'Web' });
+      expect(other.status).toBe(201);
+      expect(await request('POST', '', { ...system, name: 'payments', project: 'WEB' })).toEqual(conflict);
+      expect(await request('PATCH', '/' + other.body._id, { project: 'my TEAM' })).toEqual(conflict);
       const login = await request('POST', '', { ...system, name: 'Login' });
       expect(await request('PUT', '/' + login.body._id, { name: 'PAYMENTS' })).toEqual(conflict);
+      await request('POST', '', { ...system, project: 'WEB' });
+      await request('POST', '', { ...system, project: 'Web tools' });
+      expect((await removeProject('web')).status).toBe(204);
+      expect((await request('GET')).body.map(s => s.project).sort()).toEqual(['My team', 'My team', 'Web tools']);
     } finally {
       await mongoose.connection.dropDatabase();
       await mongoose.disconnect();

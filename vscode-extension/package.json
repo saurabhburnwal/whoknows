@@ -3,6 +3,12 @@
   "displayName": "WhoKnows",
   "description": "See who knows the active folder from local Git history.",
   "version": "0.1.0",
+  "publisher": "saurabhburnwal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saurabhburnwal/whoknows.git",
+    "directory": "vscode-extension"
+  },
   "private": true,
   "engines": { "vscode": "^1.96.0" },
   "type": "commonjs",

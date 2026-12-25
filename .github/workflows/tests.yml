@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+    env:
+      MONGODB_URI_TEST: mongodb://127.0.0.1:27017/whoknows_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: API
+        run: npm ci && npm test
+        working-directory: server
+      - name: Page
+        run: npm ci && npm run lint && npm test
+        working-directory: client
+      - name: VS Code extension
+        run: npm test
+        working-directory: vscode-extension
+      - name: Whole app in a real browser
+        run: npm run test:e2e
+        working-directory: client

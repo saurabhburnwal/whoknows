@@ -147,10 +147,10 @@ describe('POST /api/import/preview', () => {
   });
 
   // The VS Code extension uses the same file, so the two copies of the rule cannot drift apart.
-  it.each(sharedCases)('follows the shared rule: $why', async ({ commits, knows }) => {
+  it.each(sharedCases)('follows the shared rule: $why', async ({ commits, knows, shares }) => {
     const history = Object.entries(commits).flatMap(([name, count]) => Array.from({ length: count }, () => commit(name)));
     repository([directory('src')], () => history);
-    expect((await preview()).body[0].people).toEqual(knows);
+    expect((await preview()).body[0]).toMatchObject({ people: knows, shares });
   });
 
   it('keeps the longest GitHub project name and shortens only the folder name', async () => {

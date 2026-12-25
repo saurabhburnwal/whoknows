@@ -24,7 +24,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 - **See the risk every day.** High means only one person knows a system. Medium means there is no guide. Low means it is safe.
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
 - **Plan leave.** People add their own leave. The bell shows the manager an alert only when that leave leaves a gap, such as "Priya, 28–30 Dec: nobody can fix Login or Payments." Overlapping leave counts together. The alert appears without reloading, and as a browser notification if you allow it.
-- **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person. Each project gets its own tab.
+- **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person, with each person's share of those commits. Each project gets its own tab.
 - **Get the warning in VS Code.** A small extension shows "Only Priya knows this folder" while you work, using the Git history on your computer.
 
 ![The VS Code status bar says: Only Saurabh knows this folder](docs/vscode.png)
@@ -86,7 +86,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `client/src/hooks/useSystems.js` | Loads the list and keeps it fresh |
 | `client/src/utils/impact.js` | Who is still covered when people are away |
 | `client/src/utils/leave.js` | Which planned leave leaves a gap, and when |
-| `client/src/utils/people.js` | Who holds the most risk |
+| `client/src/utils/people.js` | Who holds the most risk, and searching for a person |
 | `client/src/components` | The parts of the page |
 | `client/e2e` | One test of the whole app in a real browser |
 | `vscode-extension` | The warning inside VS Code |
@@ -129,7 +129,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 166 tests: 104 for the API, 45 for the page and 17 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
+There are 181 tests: 117 for the API, 46 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -162,7 +162,7 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ### Other AI tools
 
-I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the full project names and the browser test were written with Claude Code, Codex and Antigravity.
+I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the people search, the commit shares, the full project names and the browser test were written with Claude Code, Codex and Antigravity.
 
 ## Known limitations
 

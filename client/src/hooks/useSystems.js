@@ -12,10 +12,13 @@ export function useSystems(paused) {
 
   useEffect(() => {
     if (status === 'error' || (status === 'ready' && paused)) return;
-    const controller = new AbortController();
-    const { signal } = controller;
+    let controller;
 
     async function load() {
+      // Only the newest request may change the list, so a slow old reply cannot replace newer data.
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
       try {
         const data = await api('/systems', { signal });
         if (signal.aborted) return;
@@ -34,7 +37,7 @@ export function useSystems(paused) {
     if (status === 'loading') load();
     else timer = setInterval(load, refreshEvery);
     return () => {
-      controller.abort();
+      controller?.abort();
       clearInterval(timer);
     };
   }, [status, paused]);

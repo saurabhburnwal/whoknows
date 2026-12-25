@@ -9,6 +9,7 @@ import Headline from './components/Headline.jsx';
 import SystemCard from './components/SystemCard.jsx';
 import SystemDialog from './components/SystemDialog.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
+import LeavePanel from './components/LeavePanel.jsx';
 import Icon from './components/Icon.jsx';
 
 export default function App() {
@@ -145,6 +146,10 @@ export default function App() {
           onSelect={showProject} onAll={() => showAllProjects()} />
         <Headline people={rankPeople(current.systems)} away={away} uncovered={uncovered} projects={gapProjects}
           onPick={name => setSelected(away.includes(name) ? away.filter(p => p !== name) : [...away, name])} />
+        <LeavePanel systems={systems} onShow={(names, project) => {
+          showProject(project);
+          setSelected(names);
+        }} />
         {status === 'loading' && <p className="notice" role="status">Loading systems…</p>}
         {status === 'error' && (
           <div className="notice" role="alert">

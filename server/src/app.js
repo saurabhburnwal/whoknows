@@ -7,6 +7,7 @@ import healthRouter from './routes/health.js';
 import systemsRouter from './routes/systems.js';
 import projectsRouter from './routes/projects.js';
 import importRouter from './routes/import.js';
+import leavesRouter from './routes/leaves.js';
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use('/api/health', healthRouter);
 app.use('/api/systems', systemsRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/import', importRouter);
+app.use('/api/leaves', leavesRouter);
 
 // The live site runs as one service, so the API also sends the built React page.
 if (process.env.NODE_ENV === 'production') {

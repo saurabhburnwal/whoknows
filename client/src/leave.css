@@ -1,0 +1,75 @@
+.leave-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 8px 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: .95rem;
+}
+.leave-panel > svg { color: var(--muted); }
+.leave-panel.has-gap > svg { color: var(--red); }
+.leave-line, .leave-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.leave-line + .leave-line { margin-top: 4px; }
+.leave-link { flex: none; color: var(--blue); min-height: 34px; font-size: .9rem; }
+.leave-link:hover { text-decoration: underline; }
+.leave-actions {
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.leave-actions .secondary { color: var(--ink); min-height: 38px; padding: 7px 13px; }
+
+.leave-dialog label, .leave-dialog input { min-width: 0; }
+.leave-dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #bdc7d3;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.leave-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.leave-success { color: var(--green); font-weight: 600; }
+.leave-dialog h3 {
+  margin: 22px 0 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  font-size: 1.1rem;
+}
+.leave-list { padding: 0; }
+.leave-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 5px;
+}
+.leave-list li + li { border-top: 1px solid var(--border); }
+.leave-list span + span, .leave-dialog > p { font-size: .93rem; color: var(--muted); }
+.leave-list button { width: 40px; height: 40px; color: var(--muted); }
+.leave-list button:hover { color: var(--red); background: var(--paper); }
+
+@media (max-width: 690px) {
+  .leave-panel { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+  .leave-actions { grid-column: 1 / -1; justify-content: space-between; }
+}
+@media (max-width: 460px) {
+  .leave-dates { grid-template-columns: minmax(0, 1fr); }
+  .leave-list li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .leave-list button { grid-column: 2; grid-row: 1 / 3; }
+}

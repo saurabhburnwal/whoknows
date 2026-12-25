@@ -6,14 +6,20 @@ import { chromium } from 'playwright-core';
 const base = 'http://127.0.0.1:5077';
 const project = 'WhoKnows browser test';
 const secondProject = 'WhoKnows browser test 2';
+const importedProject = 'browser-test/import';
+const leaveDay = '2099-01-04';
 const mongo = process.env.E2E_MONGODB_URI || 'mongodb://127.0.0.1:27017/whoknows_e2e';
 
 async function clean() {
-  for (const name of [project, secondProject]) {
+  for (const name of [project, secondProject, importedProject]) {
     const response = await fetch(`${base}/api/projects/${encodeURIComponent(name)}`, {
       method: 'DELETE', signal: AbortSignal.timeout(10_000),
     });
     assert.ok([204, 404].includes(response.status), `Cleanup failed (${response.status})`);
+  }
+  const leaves = await (await fetch(`${base}/api/leaves`)).json();
+  for (const { _id, from } of leaves) {
+    if (from === leaveDay) await fetch(`${base}/api/leaves/${_id}`, { method: 'DELETE' });
   }
 }
 
@@ -92,6 +98,43 @@ async function exercise(page) {
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(copied, /Handover before leave: Priya[\s\S]+- Reports: no guide yet/);
   console.log('PASS All projects shows only the gap and copies the handover list');
+
+  const leave = page.getByRole('region', { name: 'Planned leave' });
+  await leave.getByText('No leave planned.').waitFor();
+  await button('Plan leave').click();
+  const plan = page.getByRole('dialog', { name: 'Plan leave' });
+  await plan.getByLabel('Person').selectOption('Arjun');
+  await plan.getByLabel('First day').fill(leaveDay);
+  await button('Add leave', plan).click();
+  await plan.getByText('Leave added.').waitFor();
+  await page.keyboard.press('Escape');
+  await leave.getByText('Planned leave is covered.').waitFor();
+  console.log('PASS Leave without a gap stays quiet');
+  await button('Plan leave').click();
+  await plan.getByLabel('Person').selectOption('Priya');
+  await plan.getByLabel('First day').fill(leaveDay);
+  await button('Add leave', plan).click();
+  await plan.getByText('Leave added.').waitFor();
+  await page.keyboard.press('Escape');
+  await leave.getByText('Priya, 4 Jan: nobody can fix Reports.').waitFor();
+  await leave.getByText('Priya and Arjun, 4 Jan: nobody can fix Search.').waitFor();
+  console.log('PASS Overlapping leave alerts about both gaps');
+
+  // The browser test must not depend on GitHub, so only this reply is fake. Saving is real.
+  await page.route('**/api/import/preview', route => route.fulfill({
+    json: [{ project: importedProject, name: 'src', description: 'Based on the last 100 commits', people: ['Meera'], risk: 'high' }],
+  }));
+  await button('Import from GitHub').click();
+  const importer = page.getByRole('dialog', { name: 'Import from GitHub' });
+  await importer.getByRole('textbox').fill(importedProject);
+  await importer.getByRole('button', { name: /^Check/ }).click();
+  await importer.getByRole('button', { name: /^Save these/ }).click();
+  await button('Done', importer).click();
+  await heading('src').waitFor();
+  await button('Remove project').click();
+  await button('Remove project', page.getByRole('group', { name: 'Remove project' })).click();
+  await heading('src').waitFor({ state: 'detached' });
+  console.log('PASS Imported a project and removed it again');
 }
 
 const server = spawn(process.execPath, ['src/server.js'], {

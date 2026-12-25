@@ -23,6 +23,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 - **Pick who is away.** Choose one person or several. The headline tells you what nobody else can fix, and those cards go dark.
 - **See the risk every day.** High means only one person knows a system. Medium means there is no guide. Low means it is safe.
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
+- **Plan leave.** People add their own leave. The bell shows the manager an alert only when that leave leaves a gap, such as "Priya, 28–30 Dec: nobody can fix Login or Payments." Overlapping leave counts together. The alert appears without reloading, and as a browser notification if you allow it.
 - **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person. Each project gets its own tab.
 - **Get the warning in VS Code.** A small extension shows "Only Priya knows this folder" while you work, using the Git history on your computer.
 
@@ -40,7 +41,7 @@ docker compose up -d
 cd server
 cp .env.example .env
 npm install
-npm run seed     # adds 6 example systems
+npm run seed     # adds 6 example systems and 2 example leaves
 npm run dev
 ```
 
@@ -52,7 +53,16 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. No Docker? Put your own MongoDB address in `server/.env` as `MONGODB_URI`.
+Open http://localhost:5173.
+
+| Setting in `server/.env` | What it is for |
+|---|---|
+| `MONGODB_URI` | The database. Change it if you don't use Docker. |
+| `MONGODB_URI_TEST` | A separate database for the tests |
+| `GITHUB_TOKEN` | Optional. Raises GitHub's limit for imports from 60 to 5,000 requests an hour. |
+| `PORT`, `CLIENT_ORIGIN` | Where the API runs, and which page may call it |
+
+**One server for everything,** as on the live site: run `npm run build` in `client`, then `NODE_ENV=production npm start` in `server`, and open http://localhost:5000.
 
 **VS Code extension:** open this folder in VS Code, press `F5`, and open any file in the new window. See [its README](vscode-extension/README.md).
 
@@ -74,6 +84,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `server/src/utils/risk.js` | The risk rule |
 | `server/src/middleware` | One place for all error replies |
 | `client/src/utils/impact.js` | Who is still covered when people are away |
+| `client/src/utils/leave.js` | Which planned leave leaves a gap, and when |
 | `client/src/utils/people.js` | Who holds the most risk |
 | `client/src/components` | The parts of the page |
 | `client/e2e` | One test of the whole app in a real browser |
@@ -85,6 +96,8 @@ VS Code extension ─┘                      └──────> GitHub serv
 - **Names ignore capital letters.** "Payments" and "payments" cannot both exist in one project, and the database enforces it.
 - **The "away" answer is worked out in the browser.** The page already has the list, so the answer is instant.
 - **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix does not make you an expert, so there is a minimum. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. If nobody reaches the limit, everyone who shares the top count is listed, because picking one of them would be a guess. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
+- **Leave that causes no problem makes no alert.** An alert for every holiday would soon be ignored.
+- **Leave dates are stored as plain text,** such as `2026-12-28`, so a time zone can never move them to another day.
 - **An import shows a preview first.** Commits are only a hint, so a person checks them before anything is saved.
 - **The GitHub token stays on the server.** The browser never sees it. When GitHub redirects a renamed project, the server checks that the next address is still `api.github.com` before it sends the token.
 - **The extension has its own copy of the 10% rule.** It is a separate program that people install on their own, so it does not share code with the server. Both copies have tests.
@@ -98,6 +111,9 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `POST /api/systems` | Add one |
 | `PUT` or `PATCH /api/systems/:id` | Change one |
 | `DELETE /api/systems/:id` | Delete one |
+| `GET /api/leaves` | List planned leave |
+| `POST /api/leaves` | Add leave with `person`, `from` and `to` |
+| `DELETE /api/leaves/:id` | Delete leave |
 | `DELETE /api/projects/:name` | Delete a project and its systems |
 | `POST /api/import/preview` | Read a public GitHub project without saving anything |
 
@@ -112,7 +128,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 122 tests: 75 for the API, 34 for the page and 13 for the extension, plus one browser test of the whole app. They run on [every push](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list across two projects, and checks that a failed save shows an error and keeps what you typed.
+There are 158 tests: 100 for the API, 45 for the page and 13 for the extension, plus one browser test of the whole app. They run on [every push](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -128,7 +144,7 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ![The plan and its five tasks in Code0](docs/code0-plan.png)
 
-**One of the prompts,** after I had used the app myself (shortened):
+**One of the prompts,** after I had used the app myself (shortened, [all prompts are here](docs/code0-prompts.md)):
 
 > I used the app myself and found three problems. MORE THAN ONE PERSON CAN BE AWAY. Let the user pick several people. A system is uncovered when everyone who knows it is away. Update impact.js and headline.js and their tests, including a system that becomes uncovered only when two people are away together.
 
@@ -145,11 +161,13 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ### Other AI tools
 
-I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. The full project names and the browser test were written with Codex on its own.
+I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the full project names and the browser test were written with Claude Code, Codex and Antigravity.
 
 ## Known limitations
 
-- There is no login, so it is for one trusted team. Anyone can change the data on the live demo.
+- There is no login, so it is for one trusted team. Anyone can change the data on the live demo, and anyone can add leave for anyone.
+- The team and its leave are sample data. No real leave app is connected.
+- Alerts reach the manager only while WhoKnows is open in a tab. It checks for new leave every 15 seconds.
 - Commits are only a hint about who knows the code, so check an import before you rely on it and edit the names if needed.
 - Every commit counts the same, whatever its size. In Time2Travel's `travelRoadmap` folder, one person made 37% of the commits but 69% of the line changes. GitHub needs one extra request per commit to give sizes, up to 800 instead of 10 for one import. Lines can mislead too, for example when a tool reformats files. The next step would be to combine both in the VS Code extension, which reads Git locally.
 - An import reads up to 8 top-level folders and the latest 100 commits in each.
@@ -158,13 +176,15 @@ I also used Claude Code. It built the "All projects" view and the handover list,
 
 ## What I would build next
 
-- **A link to the leave calendar,** with one message only when a planned leave would leave a gap. No other alerts, because too many are easy to ignore.
+- **A link to a real leave app.** It could send leave to the same `POST /api/leaves` that the form uses.
+- **Login,** so people can change only their own leave and the alert goes to the right manager.
+- **Alerts when the page is closed,** by email or a phone notification.
 
 ## Where to look
 
 | To check | Open |
 |---|---|
-| Main logic | [`impact.js`](client/src/utils/impact.js), [`risk.js`](server/src/utils/risk.js), [`github.js`](server/src/services/github.js) |
+| Main logic | [`impact.js`](client/src/utils/impact.js), [`leave.js`](client/src/utils/leave.js), [`risk.js`](server/src/utils/risk.js), [`github.js`](server/src/services/github.js) |
 | Input checks and errors | [`System.js`](server/src/models/System.js), [`errorHandler.js`](server/src/middleware/errorHandler.js) |
 | Tests | [`server/tests`](server/tests), [`client/tests`](client/tests), [`vscode-extension/test`](vscode-extension/test) |
 | Work in small steps | [Commit history](https://github.com/saurabhburnwal/whoknows/commits/main) |

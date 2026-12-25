@@ -81,12 +81,13 @@ export default function LeavePanel({ systems, onShow }) {
     [systems, leaves, today]);
   useEffect(() => {
     if (!systems.length || !leaves) return;
-    const firstLoad = seen.current === null;
-    if (firstLoad) seen.current = new Set();
+    const known = seen.current;
+    // Forget gaps that are gone, so a gap that comes back is announced again.
+    seen.current = new Set(gaps.map(gap => gap.key));
+    // Gaps that were there when the page opened are already on the screen.
+    if (!known || permission !== 'granted') return;
     for (const gap of gaps) {
-      if (seen.current.has(gap.key)) continue;
-      seen.current.add(gap.key);
-      if (firstLoad || permission !== 'granted') continue;
+      if (known.has(gap.key)) continue;
       try {
         new Notification('Planned leave causes a gap', { body: gapText(gap), tag: gap.key });
       } catch {

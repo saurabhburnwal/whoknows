@@ -97,6 +97,11 @@ describe('leaves API', () => {
       const meera = await request('POST', '', { person: 'Meera', from: '2026-06-02', to: '2026-06-03' });
       expect([arjun.status, priya.status, meera.status]).toEqual([201, 201, 201]);
 
+      await Leave.createIndexes();
+      const again = await request('POST', '', { person: 'PRIYA', from: '2026-06-02', to: '2026-06-05' });
+      expect(again.status).toBe(409);
+      expect(again.body.error.message).toBe('This leave is already planned');
+
       const listed = await request('GET');
       expect(listed.status).toBe(200);
       expect(listed.body.map(({ person, from, to }) => ({ person, from, to }))).toEqual([

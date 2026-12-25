@@ -7,6 +7,9 @@ export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { message: 'Send a valid JSON object' } });
   }
+  if (err.code === 11000 && err.keyPattern?.person) {
+    return res.status(409).json({ error: { message: 'This leave is already planned' } });
+  }
   if (err.code === 11000 && (!err.keyPattern || err.keyPattern.name)) {
     return res.status(409).json({ error: { message: 'A system with this name already exists' } });
   }

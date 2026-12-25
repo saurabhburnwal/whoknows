@@ -6,6 +6,8 @@ WhoKnows shows which parts of your work only one person knows, before that perso
 
 **[Try it live](https://whoknows-lvdn.onrender.com)** (the free server sleeps, so the first visit can take a minute)
 
+**[Watch the demo video](docs/WhoKnows_demo.mp4)** (about 90 seconds, with captions and an AI voice)
+
 ![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover](docs/demo.gif)
 
 ## The problem
@@ -20,7 +22,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 
 ## What it does
 
-- **Pick who is away.** Choose one person or several. The headline tells you what nobody else can fix, and those cards go dark.
+- **Pick who is away.** Choose one person or several. The headline tells you what nobody else can fix, and those cards stand out.
 - **See the risk every day.** High means only one person knows a system. Medium means there is no guide. Low means it is safe.
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
 - **Light or dark.** The page follows your device. The button at the top switches it and remembers your choice.

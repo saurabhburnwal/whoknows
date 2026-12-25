@@ -83,6 +83,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `server/src/services` | Reading commits from GitHub |
 | `server/src/utils/risk.js` | The risk rule |
 | `server/src/middleware` | One place for all error replies |
+| `client/src/hooks/useSystems.js` | Loads the list and keeps it fresh |
 | `client/src/utils/impact.js` | Who is still covered when people are away |
 | `client/src/utils/leave.js` | Which planned leave leaves a gap, and when |
 | `client/src/utils/people.js` | Who holds the most risk |
@@ -100,7 +101,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 - **Leave dates are stored as plain text,** such as `2026-12-28`, so a time zone can never move them to another day.
 - **An import shows a preview first.** Commits are only a hint, so a person checks them before anything is saved.
 - **The GitHub token stays on the server.** The browser never sees it. When GitHub redirects a renamed project, the server checks that the next address is still `api.github.com` before it sends the token.
-- **The extension has its own copy of the 10% rule.** It is a separate program that people install on their own, so it does not share code with the server. Both copies have tests.
+- **The extension has its own copy of the 10% rule.** It is a separate program that people install on their own, so it does not share code with the server. Both copies are tested against the same [list of cases](vscode-extension/test/knowledge-cases.json), so they cannot drift apart.
 
 ## API
 
@@ -128,7 +129,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 158 tests: 100 for the API, 45 for the page and 13 for the extension, plus one browser test of the whole app. They run on [every push](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, imports a project, and checks that a failed save shows an error and keeps what you typed.
+There are 166 tests: 104 for the API, 45 for the page and 17 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -167,11 +168,11 @@ I also used Claude Code. It built the "All projects" view and the handover list,
 
 - There is no login, so it is for one trusted team. Anyone can change the data on the live demo, and anyone can add leave for anyone.
 - The team and its leave are sample data. No real leave app is connected.
-- Alerts reach the manager only while WhoKnows is open in a tab. It checks for new leave every 15 seconds.
+- Alerts reach the manager only while WhoKnows is open in a tab. It checks every 15 seconds. In a background tab it checks only if notifications are on, and browsers may slow that down to about once a minute.
 - Commits are only a hint about who knows the code, so check an import before you rely on it and edit the names if needed.
 - Every commit counts the same, whatever its size. In Time2Travel's `travelRoadmap` folder, one person made 37% of the commits but 69% of the line changes. GitHub needs one extra request per commit to give sizes, up to 800 instead of 10 for one import. Lines can mislead too, for example when a tool reformats files. The next step would be to combine both in the VS Code extension, which reads Git locally.
 - An import reads up to 8 top-level folders and the latest 100 commits in each.
-- Someone who uses two different names in Git counts as two people.
+- Someone who uses two different names in Git counts as two people. The import shows GitHub usernames and the extension shows the names in Git, so the same person can be `kdeldycke` in one and `Kevin Deldycke` in the other. For now, edit the names by hand. A list of aliases would fix it.
 - Without a token, GitHub allows 60 requests an hour, which is about 6 imports. Add `GITHUB_TOKEN` to `server/.env` for more.
 
 ## What I would build next

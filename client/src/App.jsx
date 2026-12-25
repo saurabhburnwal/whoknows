@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from './api/client.js';
+import { useSystems } from './hooks/useSystems.js';
 import { impact } from './utils/impact.js';
 import { rankPeople } from './utils/people.js';
 import { activeProject, defaultProject, groupProjects, projectKey } from './utils/projects.js';
@@ -13,36 +14,16 @@ import LeavePanel from './components/LeavePanel.jsx';
 import Icon from './components/Icon.jsx';
 
 export default function App() {
-  const [systems, setSystems] = useState([]);
   const [project, setProject] = useState(defaultProject);
   const [allProjects, setAllProjects] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [status, setStatus] = useState('loading');
-  const [error, setError] = useState('');
   const [selected, setSelected] = useState([]);
   const [editing, setEditing] = useState(null);
   const [importing, setImporting] = useState(false);
   const [confirmId, setConfirmId] = useState(null);
   const addButton = useRef(null);
-
-  useEffect(() => {
-    if (status !== 'loading') return;
-    const controller = new AbortController();
-    api('/systems', { signal: controller.signal })
-      .then(data => {
-        if (controller.signal.aborted) return;
-        if (!Array.isArray(data)) throw new Error('Could not load systems.');
-        setSystems(data);
-        setProject(name => activeProject(groupProjects(data), name).name);
-        setStatus('ready');
-      })
-      .catch(err => {
-        if (controller.signal.aborted) return;
-        setError(err.message);
-        setStatus('error');
-      });
-    return () => controller.abort();
-  }, [status]);
+  const paused = Boolean(editing || importing || removing || confirmId);
+  const { systems, setSystems, status, error, reload } = useSystems(paused);
 
   useEffect(() => {
     function onKey(event) {
@@ -154,7 +135,7 @@ export default function App() {
         {status === 'error' && (
           <div className="notice" role="alert">
             <p>{error}</p>
-            <button className="secondary" onClick={() => setStatus('loading')}>Try again</button>
+            <button className="secondary" onClick={reload}>Try again</button>
           </div>
         )}
         {status === 'ready' && (!cards.length ? (
@@ -190,7 +171,7 @@ export default function App() {
         <ImportDialog systems={systems} onClose={() => setImporting(false)}
           onComplete={(name, refresh) => {
             showProject(name);
-            if (refresh) setStatus('loading');
+            if (refresh) reload();
           }}
           onAdded={system => setSystems(current => [...current, system])} />
       )}

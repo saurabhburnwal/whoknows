@@ -42,8 +42,9 @@ export default function LeavePanel({ systems, onShow }) {
   }, []);
 
   useEffect(() => {
+    // With notifications on, keep checking while the manager looks at another tab.
     function refresh() {
-      if (document.visibilityState === 'visible') load();
+      if (document.visibilityState === 'visible' || permission === 'granted') load();
     }
     load();
     const timer = setInterval(refresh, 15000);
@@ -53,7 +54,7 @@ export default function LeavePanel({ systems, onShow }) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [load]);
+  }, [load, permission]);
 
   function saved(leave) {
     if (!validLeave(leave)) throw new Error('Could not read the saved leave.');

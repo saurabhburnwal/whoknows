@@ -35,3 +35,11 @@ test('returns nobody for empty or automated history', () => {
   assert.deepEqual(knowledge([]), []);
   assert.deepEqual(knowledge(['CI[bot]', 'dependabot']), []);
 });
+
+// The server's import tests use the same file, so the two copies of the rule cannot drift apart.
+for (const { why, commits, knows } of require('./knowledge-cases.json')) {
+  test('shared rule: ' + why, () => {
+    const authors = Object.entries(commits).flatMap(([name, count]) => Array(count).fill(name));
+    assert.deepEqual(knowledge(authors).map(({ name }) => name), knows);
+  });
+}

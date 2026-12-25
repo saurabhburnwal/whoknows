@@ -1,3 +1,4 @@
+import sharedCases from '../../vscode-extension/test/knowledge-cases.json' with { type: 'json' };
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { request } from './request.js';
 
@@ -136,6 +137,13 @@ describe('POST /api/import/preview', () => {
     expect(fetch).toHaveBeenCalledTimes(10);
     expect(fetch.mock.calls.slice(2).map(([url]) => new URL(url).searchParams.get('path')))
       .toEqual(folders.slice(0, 8).map(folder => folder.path));
+  });
+
+  // The VS Code extension uses the same file, so the two copies of the rule cannot drift apart.
+  it.each(sharedCases)('follows the shared rule: $why', async ({ commits, knows }) => {
+    const history = Object.entries(commits).flatMap(([name, count]) => Array.from({ length: count }, () => commit(name)));
+    repository([directory('src')], () => history);
+    expect((await preview()).body[0].people).toEqual(knows);
   });
 
   it('keeps the longest GitHub project name and shortens only the folder name', async () => {

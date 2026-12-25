@@ -19,7 +19,7 @@ async function clean() {
   }
   const leaves = await (await fetch(`${base}/api/leaves`)).json();
   for (const { _id, from } of leaves) {
-    if (from === leaveDay) await fetch(`${base}/api/leaves/${_id}`, { method: 'DELETE' });
+    if (from.startsWith('2099-01-')) await fetch(`${base}/api/leaves/${_id}`, { method: 'DELETE' });
   }
 }
 
@@ -120,6 +120,16 @@ async function exercise(page) {
   await leave.getByText('Priya and Arjun, 4 Jan: nobody can fix Search.').waitFor();
   console.log('PASS Overlapping leave alerts about both gaps');
 
+  // Someone else plans leave: the open page must notice it and notify, without a reload.
+  await fetch(`${base}/api/leaves`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ person: 'Priya', from: '2099-01-05', to: '2099-01-06' }),
+  });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await leave.getByText('Priya, 4–6 Jan: nobody can fix Reports.').waitFor();
+  assert.ok((await page.evaluate(() => window.sentNotifications)).includes('Priya, 4–6 Jan: nobody can fix Reports.'));
+  console.log('PASS Leave from another person sends an alert without a reload');
+
   // The browser test must not depend on GitHub, so only this reply is fake. Saving is real.
   await page.route('**/api/import/preview', route => route.fulfill({
     json: [{ project: importedProject, name: 'src', description: 'Based on the last 100 commits', people: ['Meera'], risk: 'high' }],
@@ -162,6 +172,14 @@ try {
   const deadline = setTimeout(() => browser.close(), 60_000);
   try {
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+    await context.addInitScript(() => {
+      // Record notifications instead of showing them on the desktop.
+      window.sentNotifications = [];
+      window.Notification = class {
+        static permission = 'granted';
+        constructor(title, { body }) { window.sentNotifications.push(body); }
+      };
+    });
     await exercise(await context.newPage());
   } finally {
     clearTimeout(deadline);

@@ -6,9 +6,15 @@ WhoKnows shows which parts of your work only one person knows, before that perso
 
 **[Try it live](https://whoknows-lvdn.onrender.com)** (the free server sleeps, so the first visit can take a minute)
 
-**[Watch the demo video](docs/WhoKnows_demo.mp4)** (about 90 seconds, with captions and an AI voice)
+**[Watch the demo video](#demo-video)** (about 90 seconds, with captions and an AI voice)
 
 ![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover](docs/demo.gif)
+
+## Demo video
+
+https://github.com/user-attachments/assets/856e6a95-69d5-461d-9496-96f4125b6911
+
+The voice is an AI voice (Kokoro). If the player does not load, [download the video](docs/WhoKnows_demo.mp4).
 
 ## The problem
 

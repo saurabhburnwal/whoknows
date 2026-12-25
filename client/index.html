@@ -8,6 +8,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Figtree:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
     <title>WhoKnows</title>
+    <meta name="color-scheme" content="light dark" />
+    <!-- Runs before the first paint, so a saved theme does not flash. -->
+    <script>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch { /* Storage is blocked, so the page follows the device. */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

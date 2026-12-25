@@ -135,6 +135,17 @@ async function exercise(page) {
   assert.ok((await page.evaluate(() => window.sentNotifications)).includes('Priya, 4–6 Jan: nobody can fix Audit or Reports.'));
   console.log('PASS A known gap alerts again when it affects another system');
 
+  const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const light = await paper();
+  await button('Use dark theme').click();
+  assert.notEqual(await paper(), light);
+  await page.reload();
+  await button('Use light theme').waitFor();
+  assert.notEqual(await paper(), light);
+  await button('Use light theme').click();
+  assert.equal(await paper(), light);
+  console.log('PASS Dark theme is remembered after a reload');
+
   // The browser test must not depend on GitHub, so only this reply is fake. Saving is real.
   await page.route('**/api/import/preview', route => route.fulfill({
     json: [{ project: importedProject, name: 'src', description: 'Based on the last 100 commits', people: ['Meera'], shares: [92], risk: 'high' }],

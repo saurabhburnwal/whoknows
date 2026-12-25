@@ -5,7 +5,7 @@
   gap: 12px;
   margin-bottom: 24px;
   padding: 8px 20px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   font-size: .95rem;
@@ -33,11 +33,11 @@
   display: block;
   width: 100%;
   margin-top: 6px;
-  border: 1px solid #bdc7d3;
+  border: 1px solid light-dark(#bdc7d3, #5a5e67);
   border-radius: 8px;
   padding: 10px 12px;
   color: inherit;
-  background: white;
+  background: var(--surface);
   font: inherit;
   font-size: 1rem;
   font-weight: 400;

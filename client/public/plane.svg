@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" fill="none" stroke="#17212B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <style>@media (prefers-color-scheme: dark) { svg { stroke: #e8eaed } [fill="#17212B"] { fill: #e8eaed } [fill="#fff"] { fill: #212327 } }</style>
   <path d="M7 128c49 17 79-20 57-31-22-10-29 39 17 28q26-6 33-33" stroke-width="2.5" stroke-dasharray="6 7"/>
   <g transform="rotate(6 110 60)">
     <path fill="#fff" d="M57 54 161 9 139 96l-27-21-18 14-5-30Z"/>

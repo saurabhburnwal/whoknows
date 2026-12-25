@@ -14,7 +14,7 @@ function parseRepo(input) {
   return `${match[1]}/${match[2]}`;
 }
 
-async function github(path, { optional = false } = {}) {
+async function github(path) {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'WhoKnows' };
   const token = process.env.GITHUB_TOKEN?.trim();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -38,7 +38,6 @@ async function github(path, { optional = false } = {}) {
     throw failure(429, 'GitHub rate limit reached. Please try again later.');
   }
   if (response.status === 404) {
-    if (optional) return null;
     if (/repository is empty/i.test(data?.message)) throw failure(422, noFolders);
     throw failure(404, notFound);
   }
@@ -67,17 +66,17 @@ function contributors(commits) {
     .map(({ name }) => name);
 }
 
-async function previewFolder(repo, branch, folder) {
+function encodePath(path) {
+  return path.split('/').map(encodeURIComponent).join('/');
+}
+
+async function previewFolder(repo, branch, folder, readme) {
   const query = new URLSearchParams({ path: folder, per_page: '100', sha: branch });
   const history = await github(`${repo}/commits?${query}`);
   if (!Array.isArray(history)) throw failure();
   const commits = history.slice(0, 100);
   const people = contributors(commits);
   if (!people.length) return null;
-
-  const readme = await github(`${repo}/readme/${encodeURIComponent(folder)}?ref=${encodeURIComponent(branch)}`,
-    { optional: true });
-  if (readme && !/^https:\/\/github\.com\//i.test(readme.html_url)) throw failure();
 
   // Leave room for the folder even when the repository name alone exceeds 60 characters.
   const project = repo.split('/')[1].slice(0, 59 - Math.min(folder.length, 20));
@@ -86,7 +85,7 @@ async function previewFolder(repo, branch, folder) {
     name,
     description: commits.length === 1 ? 'Based on the last commit' : `Based on the last ${commits.length} commits`,
     people,
-    guideUrl: readme?.html_url ?? null,
+    guideUrl: readme ? `https://github.com/${repo}/blob/${encodePath(branch)}/${encodePath(readme)}` : null,
   };
 }
 
@@ -100,12 +99,23 @@ export async function previewRepository(input) {
   const branch = metadata.default_branch;
   if (!branch || typeof branch !== 'string') throw failure();
 
-  const root = await github(`${repo}/contents?ref=${encodeURIComponent(branch)}`);
-  if (!Array.isArray(root) || root.some(item => typeof item?.name !== 'string' || !item.type)) throw failure();
-  const folders = root.filter(item => item.type === 'dir' && !item.name.startsWith('.')).slice(0, 8);
+  const { tree } = await github(`${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+  if (!Array.isArray(tree)) throw failure();
+  const folders = [];
+  const readmes = new Map();
+  // Even a truncated tree can contain useful entries. Never fetch missing paths separately.
+  for (const item of tree) {
+    if (typeof item?.path !== 'string' || !item.type) throw failure();
+    const { path, type } = item;
+    if (path.startsWith('.')) continue;
+    if (type === 'tree' && !path.includes('/') && folders.length < 8) folders.push(path);
+    if (type === 'blob' && /^[^/]+\/readme(?:\.[^/]+)?$/i.test(path)) {
+      readmes.set(path.split('/')[0], path);
+    }
+  }
   if (!folders.length) throw failure(422, noFolders);
 
-  const results = await Promise.all(folders.map(folder => previewFolder(repo, branch, folder.name)));
+  const results = await Promise.all(folders.map(folder => previewFolder(repo, branch, folder, readmes.get(folder))));
   const systems = results.filter(Boolean);
   if (!systems.length) throw failure(422, 'No human contributors found in the sampled folders.');
   return systems;

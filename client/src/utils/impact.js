@@ -1,3 +1,10 @@
+const riskOrder = { high: 0, medium: 1, low: 2 };
+
+function priority(card) {
+  if (!card.affected) return 2;
+  return card.available.length ? 1 : 0;
+}
+
 export function impact(systems, selected) {
   const people = new Map();
   const uncovered = [];
@@ -18,6 +25,7 @@ export function impact(systems, selected) {
     people: [...people.values()],
     person: people.get(selected?.toLowerCase()),
     uncovered: uncovered.sort((a, b) => a.localeCompare(b)),
-    cards,
+    cards: cards.sort((a, b) => priority(a) - priority(b)
+      || riskOrder[a.system.risk] - riskOrder[b.system.risk]),
   };
 }

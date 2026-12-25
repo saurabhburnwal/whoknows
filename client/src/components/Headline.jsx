@@ -1,4 +1,4 @@
-const alternatives = new Intl.ListFormat('en', { type: 'disjunction' });
+import { headlineResult } from '../utils/headline.js';
 
 function initials(name) {
   const words = name.split(/\s+/);
@@ -6,16 +6,16 @@ function initials(name) {
 }
 
 export default function Headline({ people, person, uncovered, onPick }) {
+  const { text, full } = headlineResult(uncovered);
   return (
     <section className="hero">
       <div className="question">
         <img className="calendar" src="/calendar.svg" alt="" />
-        <h1 aria-live="polite" aria-atomic="true" className={person ? 'result' : ''}>
+        <h1 aria-live="polite" aria-atomic="true" className={person ? 'result' : ''}
+          aria-label={full && `If ${person} is away tomorrow, ${full}`}>
           If <span>{person || 'someone'}</span> is away{' '}
           {!person ? <><br />tomorrow, what breaks?</> : (
-            <>tomorrow, <br />{uncovered.length
-              ? `nobody can fix ${alternatives.format(uncovered)}.`
-              : 'everything is covered.'}</>
+            <>tomorrow, <br />{text}</>
           )}
         </h1>
         <img className="plane" src="/plane.svg" alt="" />

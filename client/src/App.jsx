@@ -7,8 +7,6 @@ import SystemDialog from './components/SystemDialog.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
 import Icon from './components/Icon.jsx';
 
-const riskOrder = ['high', 'medium', 'low'];
-
 export default function App() {
   const [systems, setSystems] = useState([]);
   const [status, setStatus] = useState('loading');
@@ -49,7 +47,8 @@ export default function App() {
 
   const { cards, uncovered, people, person } = impact(systems, selected);
   if (selected && !person) setSelected(null);
-  const groups = riskOrder.map(risk => cards.filter(card => card.system.risk === risk));
+  const counts = { high: 0, medium: 0, low: 0 };
+  for (const system of systems) counts[system.risk]++;
 
   function openEditor(system) {
     setConfirmId(null);
@@ -112,13 +111,13 @@ export default function App() {
             <div className="summary">
               <h2 id="systems-heading">Systems <span>{cards.length}</span></h2>
               <p className="counts">
-                <span className="high">{groups[0].length} high risk</span>
-                <span className="medium">{groups[1].length} medium</span>
-                <span className="low">{groups[2].length} safe</span>
+                <span className="high">{counts.high} high risk</span>
+                <span className="medium">{counts.medium} medium</span>
+                <span className="low">{counts.low} safe</span>
               </p>
             </div>
             <div className="grid">
-              {groups.flat().map(card => (
+              {cards.map(card => (
                 <SystemCard key={card.system._id} {...card} person={person}
                   confirming={confirmId === card.system._id} onConfirm={setConfirmId}
                   onDelete={remove} onEdit={openEditor} />

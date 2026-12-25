@@ -2,19 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { request } from './request.js';
 
 const base = '/repos/team/project';
-const directory = name => ({ name, type: 'dir' });
+const directory = path => ({ path, type: 'tree' });
+const file = path => ({ path, type: 'blob' });
 const commit = login => ({ author: { login, type: 'User' } });
 const preview = (repo = 'team/project') => request('POST', '/api/import/preview', { repo });
 const missing = () => Response.json({ message: 'Not Found' }, { status: 404 });
 
-function repository(folders, history, readmes = {}) {
+function repository(tree, history, truncated = false) {
   fetch.mockImplementation(async url => {
     const { pathname, searchParams } = new URL(url);
     if (pathname === base) return Response.json({ default_branch: 'release/v2', private: false });
-    if (pathname === base + '/contents') return Response.json(folders);
+    if (pathname === base + '/git/trees/release%2Fv2') return Response.json({ tree, truncated });
     if (pathname === base + '/commits') return Response.json(history(searchParams.get('path')));
-    const folder = decodeURIComponent(pathname.slice((base + '/readme/').length));
-    return readmes[folder] ? Response.json({ html_url: readmes[folder] }) : missing();
+    throw new Error('Unexpected GitHub endpoint');
   });
 }
 
@@ -31,14 +31,15 @@ afterEach(() => {
 
 describe('POST /api/import/preview', () => {
   it('previews the default branch, including the 10% boundary, name fallback and README risk', async () => {
-    const guide = 'https://github.com/team/project/blob/release/v2/web%20app/README.md';
+    const guide = 'https://github.com/team/project/blob/release/v2/web%20app/ReAdMe.MD';
     const history = [
       ...Array(89).fill(commit('Priya')),
       ...Array(10).fill({ author: null, commit: { author: { name: ' Arjun ' } } }),
       commit('Meera'),
     ];
-    repository([directory('web app'), directory('api'), directory('docs')],
-      folder => folder === 'api' ? [commit('Priya')] : history, { 'web app': guide });
+    repository([directory('web app'), directory('api'), directory('docs'),
+      file('web app/ReAdMe.MD'), file('README.md'), directory('docs/sub'), file('docs/sub/README.md')],
+      folder => folder === 'api' ? [commit('Priya')] : history);
     const res = await preview('https://github.com/team/project/');
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
@@ -58,7 +59,7 @@ describe('POST /api/import/preview', () => {
         expect(searchParams.get('sha')).toBe('release/v2');
         expect(searchParams.get('per_page')).toBe('100');
       } else if (pathname !== base) {
-        expect(searchParams.get('ref')).toBe('release/v2');
+        expect(searchParams.get('recursive')).toBe('1');
       }
     }
   });
@@ -72,18 +73,29 @@ describe('POST /api/import/preview', () => {
     expect(res.body[0].people).toEqual(['A', 'B']);
   });
 
-  it('falls back to the top author and checks only the first eight visible folders', async () => {
+  it('uses exactly ten requests for eight visible folders and falls back to the top author', async () => {
     const folders = Array.from({ length: 10 }, (_, i) => directory(i + 'x'.repeat(80)));
     const history = Array.from({ length: 20 }, (_, i) => commit('user' + i));
-    repository([directory('.hidden'), { type: 'file', name: 'LICENSE' }, ...folders],
+    repository([directory('.hidden'), file('LICENSE'), ...folders],
       () => [...history, commit('USER7')]);
     const res = await preview();
     expect(res.body).toHaveLength(8);
     res.body.forEach((folder, i) => {
-      expect(folder.name).toBe(('project/' + folders[i].name).slice(0, 60));
+      expect(folder.name).toBe(('project/' + folders[i].path).slice(0, 60));
       expect(folder.people).toEqual(['user7']);
     });
-    expect(fetch).toHaveBeenCalledTimes(18);
+    expect(fetch).toHaveBeenCalledTimes(10);
+    expect(fetch.mock.calls.slice(2).map(([url]) => new URL(url).searchParams.get('path')))
+      .toEqual(folders.slice(0, 8).map(folder => folder.path));
+  });
+
+  it('uses only returned direct README files even on a truncated tree', async () => {
+    repository([directory('src'), directory('lib'), file('src/readme'), file('lib/readme-old.md')],
+      () => [commit('A'), commit('B')], true);
+    const res = await preview();
+    expect(res.body.map(folder => folder.risk)).toEqual(['low', 'medium']);
+    expect(res.body[0].guideUrl).toBe('https://github.com/team/project/blob/release/v2/src/readme');
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
   it.each(['project', 'a/..', 'team/a/b', 'bad owner/repo', 'https://example.org/x/y',

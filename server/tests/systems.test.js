@@ -79,9 +79,12 @@ describe('systems API', () => {
     expect(invalid.body.error.message).toBe('Names of people cannot be blank');
   });
 
-  it.runIf(process.env.TEST_MONGODB_URI)('rejects case variants in MongoDB', async () => {
+  const testUri = process.env.MONGODB_URI_TEST?.trim();
+  const skipReason = testUri ? '' : ' (skipped because MONGODB_URI_TEST is not set)';
+
+  it.runIf(testUri)('rejects case variants in MongoDB' + skipReason, async () => {
     const dbName = 'whoknows_test_' + new mongoose.Types.ObjectId();
-    await mongoose.connect(process.env.TEST_MONGODB_URI, { dbName });
+    await mongoose.connect(testUri, { dbName, serverSelectionTimeoutMS: 5000 });
     try {
       await System.init();
       const payments = await request('POST', '', { ...system, name: 'Payments' });
@@ -93,7 +96,7 @@ describe('systems API', () => {
       await mongoose.connection.dropDatabase();
       await mongoose.disconnect();
     }
-  });
+  }, 15000);
 
   it('distinguishes invalid ids, missing systems and successful deletion', async () => {
     vi.spyOn(System, 'findById').mockResolvedValue(null);

@@ -1,20 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import Dialog from './Dialog.jsx';
 import Icon from './Icon.jsx';
 
 export default function SystemDialog({ system, onSave, onClose }) {
-  const dialog = useRef(null);
   const personInput = useRef(null);
   const [people, setPeople] = useState(system.people || []);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const title = system._id ? 'Edit system' : 'Add system';
-
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    element.showModal();
-    element.querySelector('[name="name"]').focus();
-    return () => element.close();
-  }, []);
 
   function addPerson() {
     const field = personInput.current;
@@ -53,16 +46,9 @@ export default function SystemDialog({ system, onSave, onClose }) {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={event => {
-      event.preventDefault();
-      if (!saving) onClose();
-    }}>
+    <Dialog title={title} saving={saving} onClose={onClose}>
       <form onSubmit={submit} noValidate>
         <fieldset disabled={saving}>
-          <div className="dialog-heading">
-            <h2 id="dialog-title">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Close"><Icon name="close" size={22} /></button>
-          </div>
           <label>Name
             <input name="name" required maxLength={60} defaultValue={system.name} />
           </label>
@@ -100,6 +86,6 @@ export default function SystemDialog({ system, onSave, onClose }) {
           </div>
         </fieldset>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

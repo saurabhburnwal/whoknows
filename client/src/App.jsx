@@ -4,6 +4,7 @@ import { impact } from './utils/impact.js';
 import Headline from './components/Headline.jsx';
 import SystemCard from './components/SystemCard.jsx';
 import SystemDialog from './components/SystemDialog.jsx';
+import ImportDialog from './components/ImportDialog.jsx';
 import Icon from './components/Icon.jsx';
 
 const riskOrder = ['high', 'medium', 'low'];
@@ -14,6 +15,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [confirmId, setConfirmId] = useState(null);
   const addButton = useRef(null);
 
@@ -37,13 +39,13 @@ export default function App() {
 
   useEffect(() => {
     function onKey(event) {
-      if (event.key !== 'Escape' || editing || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || editing || importing || event.defaultPrevented) return;
       if (confirmId) setConfirmId(null);
       else setSelected(null);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [editing, confirmId]);
+  }, [editing, importing, confirmId]);
 
   const { cards, uncovered, people, person } = impact(systems, selected);
   if (selected && !person) setSelected(null);
@@ -76,9 +78,17 @@ export default function App() {
       <header className="site-header">
         <div className="wrap toolbar">
           <div className="brand"><img src="/favicon.svg" alt="" width="37" height="37" />WhoKnows</div>
-          <button className="primary" ref={addButton} disabled={status !== 'ready'} onClick={() => openEditor({})}>
-            <Icon name="plus" /> Add system
-          </button>
+          <div className="toolbar-actions">
+            <button className="secondary" disabled={status !== 'ready'} onClick={() => {
+              setConfirmId(null);
+              setImporting(true);
+            }}>
+              <Icon name="import" /> Import from GitHub
+            </button>
+            <button className="primary" ref={addButton} disabled={status !== 'ready'} onClick={() => openEditor({})}>
+              <Icon name="plus" /> Add system
+            </button>
+          </div>
         </div>
       </header>
       <main className="wrap">
@@ -118,6 +128,10 @@ export default function App() {
         ))}
       </main>
       {editing && <SystemDialog system={editing} onSave={save} onClose={() => setEditing(null)} />}
+      {importing && (
+        <ImportDialog systems={systems} onClose={() => setImporting(false)}
+          onAdded={system => setSystems(current => [...current, system])} />
+      )}
     </>
   );
 }

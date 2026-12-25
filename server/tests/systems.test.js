@@ -1,26 +1,10 @@
-import { IncomingMessage, ServerResponse } from 'node:http';
-import { Socket } from 'node:net';
 import mongoose from 'mongoose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import app from '../src/app.js';
+import { request as apiRequest } from './request.js';
 import System from '../src/models/System.js';
 
-// Run Express, including its JSON parser and error handler, without a listening port.
 function request(method, path = '', body) {
-  const req = new IncomingMessage(new Socket());
-  req.method = method;
-  req.url = '/api/systems' + path;
-  if (body) {
-    const data = Buffer.from(JSON.stringify(body));
-    req.headers = { 'content-type': 'application/json', 'content-length': String(data.length) };
-    req.push(data);
-  }
-  req.push(null);
-  const res = new ServerResponse(req);
-  return new Promise((resolve, reject) => {
-    res.end = data => resolve({ status: res.statusCode, body: data && JSON.parse(data) });
-    app(req, res, reject);
-  });
+  return apiRequest(method, '/api/systems' + path, body);
 }
 
 const system = { name: 'Payroll', people: [' Sam '] };

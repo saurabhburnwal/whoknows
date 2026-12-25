@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import RiskLabel from './RiskLabel.jsx';
 
 const names = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -10,10 +11,9 @@ export default function SystemCard({ system, affected, available, person, confir
   const deleteButton = useRef(null);
   const dark = affected && !available.length;
   const faded = person && !affected;
-  const labels = { high: `Only ${people[0]} knows this`, medium: 'No guide', low: 'Safe' };
   const label = affected
     ? dark ? 'Nobody can fix this' : `${names.format(available)} can cover`
-    : labels[risk];
+    : null;
   const tone = affected ? dark ? 'high' : 'low' : risk;
 
   function cancel() {
@@ -67,7 +67,7 @@ export default function SystemCard({ system, affected, available, person, confir
         </div>
       ) : (
         <div className="card-footer">
-          <span className={`label ${tone}`}><Icon name={tone} size={16} />{label}</span>
+          <RiskLabel system={system} tone={tone}>{label}</RiskLabel>
           {guideUrl ? (
             <a href={guideUrl} target="_blank" rel="noopener noreferrer" className="guide">
               <Icon name="book" size={16} /> Guide <Icon name="external" size={14} />

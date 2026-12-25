@@ -1,4 +1,5 @@
 const paths = {
+  import: 'M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
   plus: 'M12 5v14M5 12h14',
   close: 'm6 6 12 12M6 18 18 6',
   edit: 'm4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4',

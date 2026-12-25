@@ -11,6 +11,10 @@ export async function api(path, options = {}) {
   }
 
   const body = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.error?.message || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const error = new Error(body?.error?.message || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
   return body;
 }

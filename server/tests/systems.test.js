@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { request as apiRequest } from './request.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { request as apiRequest, signInAs } from './request.js';
 import System from '../src/models/System.js';
 
 function request(method, path = '', body) {
@@ -11,6 +11,7 @@ const system = { name: 'Payroll', people: [' Sam '] };
 const id = '1234567890abcdef12345678';
 const guideUrl = 'https://example.org/payroll';
 
+beforeEach(() => signInAs({ name: 'Asha', role: 'manager' }));
 afterEach(() => vi.restoreAllMocks());
 
 describe('systems API', () => {

@@ -12,6 +12,7 @@ import SystemDialog from './components/SystemDialog.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
 import LeavePanel from './components/LeavePanel.jsx';
 import Icon from './components/Icon.jsx';
+import Account from './components/Account.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 
 export default function App() {
@@ -111,6 +112,7 @@ export default function App() {
         <div className="wrap toolbar">
           <div className="brand"><img src="/favicon.svg" alt="" width="37" height="37" />WhoKnows</div>
           <div className="toolbar-actions">
+            <Account />
             <ThemeToggle />
             <button className="secondary" disabled={status !== 'ready' || removing} onClick={() => {
               setConfirmId(null);

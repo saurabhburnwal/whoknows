@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { request as apiRequest } from './request.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { request as apiRequest, signInAs } from './request.js';
 import Leave from '../src/models/Leave.js';
 
 function request(method, path = '', body) {
@@ -10,6 +10,7 @@ function request(method, path = '', body) {
 const leave = { person: 'Priya', from: '2026-05-03', to: '2026-05-05' };
 const id = '1234567890abcdef12345678';
 
+beforeEach(() => signInAs({ name: 'Asha', role: 'manager' }));
 afterEach(() => vi.restoreAllMocks());
 
 describe('leaves API', () => {
@@ -75,7 +76,9 @@ describe('leaves API', () => {
   });
 
   it('distinguishes invalid ids, missing leaves and successful deletion', async () => {
-    vi.spyOn(Leave, 'findByIdAndDelete').mockResolvedValueOnce(null).mockResolvedValueOnce(leave);
+    vi.spyOn(Leave, 'findById').mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(Leave.hydrate({ _id: id, ...leave }));
+    vi.spyOn(Leave.collection, 'deleteOne').mockResolvedValue({ deletedCount: 1 });
     expect(await request('DELETE', '/bad')).toEqual({
       status: 400, body: { error: { message: 'Invalid leave id' } },
     });

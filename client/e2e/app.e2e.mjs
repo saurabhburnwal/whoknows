@@ -10,16 +10,22 @@ const importedProject = 'browser-test/import';
 const leaveDay = '2099-01-04';
 const mongo = process.env.E2E_MONGODB_URI || 'mongodb://127.0.0.1:27017/whoknows_e2e';
 
+async function demoCookie() {
+  const response = await fetch(`${base}/api/auth/demo`, { method: 'POST', signal: AbortSignal.timeout(10_000) });
+  return response.headers.get('set-cookie').split(';')[0];
+}
+
 async function clean() {
+  const headers = { cookie: await demoCookie() };
   for (const name of [project, secondProject, importedProject]) {
     const response = await fetch(`${base}/api/projects/${encodeURIComponent(name)}`, {
-      method: 'DELETE', signal: AbortSignal.timeout(10_000),
+      method: 'DELETE', headers, signal: AbortSignal.timeout(10_000),
     });
     assert.ok([204, 404].includes(response.status), `Cleanup failed (${response.status})`);
   }
   const leaves = await (await fetch(`${base}/api/leaves`)).json();
   for (const { _id, from } of leaves) {
-    if (from.startsWith('2099-01-')) await fetch(`${base}/api/leaves/${_id}`, { method: 'DELETE' });
+    if (from.startsWith('2099-01-')) await fetch(`${base}/api/leaves/${_id}`, { method: 'DELETE', headers });
   }
 }
 
@@ -46,6 +52,16 @@ async function exercise(page) {
   await submit('Billing', ['Priya']);
   await dialog.waitFor({ state: 'hidden' });
   await heading('Billing').waitFor();
+
+  await button('Delete Billing').click();
+  const confirm = page.getByRole('group', { name: 'Delete Billing?' });
+  await button('Delete', confirm).click();
+  await confirm.getByText('Please sign in first, at the top of the page').waitFor();
+  await button('Cancel', confirm).click();
+  await button('Sign in').click();
+  await button('Use the demo account').click();
+  await page.getByText('Demo manager').waitFor();
+  console.log('PASS Deleting needs a login, and the demo account opens with one click');
   console.log('PASS Added Billing for Priya');
   await submit('Search', ['Priya', 'Arjun']);
   await dialog.waitFor({ state: 'hidden' });
@@ -122,7 +138,7 @@ async function exercise(page) {
 
   // Someone else plans leave: the open page must notice it and notify, without a reload.
   await fetch(`${base}/api/leaves`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', cookie: await demoCookie() },
     body: JSON.stringify({ person: 'Priya', from: '2099-01-05', to: '2099-01-06' }),
   });
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -162,6 +178,11 @@ async function exercise(page) {
   await button('Remove project', page.getByRole('group', { name: 'Remove project' })).click();
   await heading('src').waitFor({ state: 'detached' });
   console.log('PASS Imported a project and removed it again');
+
+  await button('Sign out').click();
+  await button('Sign in').waitFor();
+  assert.equal(await page.evaluate(async () => (await fetch('/api/leaves', { method: 'POST' })).status), 401);
+  console.log('PASS Signing out ends the login');
 }
 
 const server = spawn(process.execPath, ['src/server.js'], {

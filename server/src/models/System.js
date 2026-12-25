@@ -7,6 +7,10 @@ function validGuideUrl(value) {
 }
 
 export const nameCollation = { locale: 'en', strength: 2 };
+// Compares two names in the same way as the database.
+export function sameName(a, b) {
+  return a.localeCompare(b, 'en', { sensitivity: 'accent' }) === 0;
+}
 export const defaultProject = 'My team';
 // GitHub allows 39 characters for an owner and 100 for a repository, plus the slash.
 export const projectLimit = 140;

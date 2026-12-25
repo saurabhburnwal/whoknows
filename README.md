@@ -27,6 +27,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
 - **Light or dark.** The page follows your device. The button at the top switches it and remembers your choice.
 - **Plan leave.** People add their own leave. The bell shows the manager an alert only when that leave leaves a gap, such as "Priya, 28–30 Dec: nobody can fix Login or Payments." Overlapping leave counts together. The alert appears without reloading, and as a browser notification if you allow it.
+- **Sign in to change things.** Everyone can look, and add a system. Editing, deleting and planning leave need an account. A member can change only their own leave, and only a manager can delete systems and projects. To try it, choose **Sign in**, then **Use the demo account**: one click, no password.
 - **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person, with each person's share of those commits. Each project gets its own tab.
 - **Get the warning in VS Code.** A small extension shows "Only Priya knows this folder" while you work, using the Git history on your computer. Click it to save the folder to WhoKnows, or to open the page.
 
@@ -56,13 +57,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. The first account you create becomes the manager.
 
 | Setting in `server/.env` | What it is for |
 |---|---|
 | `MONGODB_URI` | The database. Change it if you don't use Docker. |
 | `MONGODB_URI_TEST` | A separate database for the tests |
 | `GITHUB_TOKEN` | Optional. Raises GitHub's limit for imports from 60 to 5,000 requests an hour. |
+| `DEMO_LOGIN` | Optional. `off` removes the one-click demo account. A real team should turn it off. |
 | `PORT`, `CLIENT_ORIGIN` | Where the API runs, and which page may call it |
 
 **One server for everything,** as on the live site: run `npm run build` in `client`, then `NODE_ENV=production npm start` in `server`, and open http://localhost:5000.
@@ -85,7 +87,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `server/src/controllers` | What each request does |
 | `server/src/services` | Reading commits from GitHub |
 | `server/src/utils/risk.js` | The risk rule |
-| `server/src/middleware` | One place for all error replies |
+| `server/src/middleware` | The login check, and one place for all error replies |
 | `client/src/hooks/useSystems.js` | Loads the list and keeps it fresh |
 | `client/src/utils/impact.js` | Who is still covered when people are away |
 | `client/src/utils/leave.js` | Which planned leave leaves a gap, and when |
@@ -102,6 +104,8 @@ VS Code extension ─┘                      └──────> GitHub serv
 - **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix in a busy folder does not make you an expert, so there is a minimum. In a folder with ten commits or fewer, one commit is enough. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. If nobody reaches the limit, everyone who shares the top count is listed, because picking one of them would be a guess. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
 - **Leave that causes no problem makes no alert.** An alert for every holiday would soon be ignored.
 - **Leave dates are stored as plain text,** such as `2026-12-28`, so a time zone can never move them to another day.
+- **Passwords and sessions are stored only as hashes.** Passwords use scrypt with a different salt for each person. The browser keeps the session in a cookie that page scripts cannot read and other sites cannot send. Ten wrong passwords for one name pause sign-in for that name for 15 minutes.
+- **Adding a system needs no login,** so the VS Code extension can save a folder without storing a password. It can only add, never change or delete.
 - **An import shows a preview first.** Commits are only a hint, so a person checks them before anything is saved.
 - **The GitHub token stays on the server.** The browser never sees it. When GitHub redirects a renamed project, the server checks that the next address is still `api.github.com` before it sends the token.
 - **The extension has its own copy of the 10% rule.** It is a separate program that people install on their own, so it does not share code with the server. Both copies are tested against the same [list of cases](vscode-extension/test/knowledge-cases.json), so they cannot drift apart.
@@ -113,15 +117,18 @@ VS Code extension ─┘                      └──────> GitHub serv
 | `GET /api/health` | Check the server and the database |
 | `GET /api/systems` | List all systems with their risk |
 | `POST /api/systems` | Add one |
-| `PUT` or `PATCH /api/systems/:id` | Change one |
-| `DELETE /api/systems/:id` | Delete one |
+| `PUT` or `PATCH /api/systems/:id` | Change one (signed in) |
+| `DELETE /api/systems/:id` | Delete one (manager) |
 | `GET /api/leaves` | List planned leave |
-| `POST /api/leaves` | Add leave with `person`, `from` and `to` |
-| `DELETE /api/leaves/:id` | Delete leave |
-| `DELETE /api/projects/:name` | Delete a project and its systems |
+| `POST /api/leaves` | Add leave with `person`, `from` and `to` (your own, or a manager) |
+| `DELETE /api/leaves/:id` | Delete leave (your own, or a manager) |
+| `DELETE /api/projects/:name` | Delete a project and its systems (manager) |
 | `POST /api/import/preview` | Read a public GitHub project without saving anything |
+| `POST /api/auth/users` | Create an account with `name` and `password` |
+| `GET`, `POST` or `DELETE /api/auth/session` | See who is signed in, sign in, or sign out |
+| `POST /api/auth/demo` | Open the demo account |
 
-Errors look like `{ "error": { "message": "Name is required" } }`, with status 400, 404, 409, 422, 429 or 502.
+Errors look like `{ "error": { "message": "Name is required" } }`, with status 400, 401, 403, 404, 409, 422, 429 or 502.
 
 ## Tests
 
@@ -132,7 +139,7 @@ npm --prefix vscode-extension test
 npm --prefix client run test:e2e   # the whole app in Chrome, needs MongoDB and the server's packages
 ```
 
-There are 188 tests: 121 for the API, 49 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
+There are 202 tests: 135 for the API, 49 for the page and 18 for the extension, plus one browser test of the whole app. They run on [every push to `main`](https://github.com/saurabhburnwal/whoknows/actions), with a real MongoDB. The browser test checks that deleting needs a login, opens the demo account and signs out. It adds, edits and deletes systems, picks who is away, copies a handover list, plans overlapping leave, checks that leave added by someone else sends an alert, imports a project, and checks that a failed save shows an error and keeps what you typed.
 
 ## How I used Code0
 
@@ -165,11 +172,12 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 
 ### Other AI tools
 
-I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the people search, the dark theme, the commit shares, the full project names and the browser test were written with Claude Code, Codex and Antigravity. A separate AI session then reviewed the leave and commit share code. It found real faults, such as leave of over a year that showed no year, and a share of 57.5% shown as 57%. Both were fixed with a test.
+I also used Claude Code. It built the "All projects" view and the handover list, tightened the spacing of the page from a Google Stitch draft, and it helped me write the prompts, run the checks outside Code0, set up the live site and the tests on GitHub, and write this README. Planned leave, the login, the people search, the dark theme, the commit shares, the full project names and the browser test were written with Claude Code, Codex and Antigravity. A separate AI session then reviewed the leave and commit share code. It found real faults, such as leave of over a year that showed no year, and a share of 57.5% shown as 57%. Both were fixed with a test.
 
 ## Known limitations
 
-- There is no login, so it is for one trusted team. Anyone can change the data on the live demo, and anyone can add leave for anyone.
+- The live site has a one-click demo account that is a manager, so anyone can still change the demo data there. `DEMO_LOGIN=off` removes it.
+- Nobody checks names when an account is created, so someone could register a colleague's name. There is no password reset. Anyone can add a system without an account.
 - The team and its leave are sample data. No real leave app is connected.
 - Alerts reach the manager only while WhoKnows is open in a tab. It checks every 15 seconds. In a background tab it checks only if notifications are on, and browsers may slow that down to about once a minute.
 - Commits are only a hint about who knows the code, so check an import before you rely on it and edit the names if needed.
@@ -181,7 +189,7 @@ I also used Claude Code. It built the "All projects" view and the handover list,
 ## What I would build next
 
 - **A link to a real leave app.** It could send leave to the same `POST /api/leaves` that the form uses.
-- **Login,** so people can change only their own leave and the alert goes to the right manager.
+- **Invitations from a manager,** so nobody can register someone else's name, and a password reset.
 - **Alerts when the page is closed,** by email or a phone notification.
 
 ## Where to look

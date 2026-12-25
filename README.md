@@ -14,7 +14,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 
 **The question it answers:** someone is going on leave, so what must they hand over first? You start from the person, not from the code, and get a short list instead of a report on every file.
 
-**Why a list and not only a warning per file:** a manager with many projects cannot open each one. The "All projects" view hides everything that is covered and shows only what depends on one person.
+**Why a list and not only a warning per file:** a manager with many projects cannot open each one. The "All projects" view first shows only what depends on one person. When you pick who is away, it shows everything that nobody else can fix.
 
 **Who it is for:** a team lead planning leave or a handover, and a developer who opens a folder and wants to know who to ask.
 
@@ -25,13 +25,13 @@ In day-to-day office work, people often realise that someone was critical to a m
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
 - **Plan leave.** People add their own leave. The bell shows the manager an alert only when that leave leaves a gap, such as "Priya, 28–30 Dec: nobody can fix Login or Payments." Overlapping leave counts together. The alert appears without reloading, and as a browser notification if you allow it.
 - **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person, with each person's share of those commits. Each project gets its own tab.
-- **Get the warning in VS Code.** A small extension shows "Only Priya knows this folder" while you work, using the Git history on your computer.
+- **Get the warning in VS Code.** A small extension shows "Only Priya knows this folder" while you work, using the Git history on your computer. Click it to save the folder to WhoKnows, or to open the page.
 
 ![The VS Code status bar says: Only Saurabh knows this folder](docs/vscode.png)
 
 ## Run it
 
-You need Node.js 22 or newer, and Docker for MongoDB.
+You need Node.js 22 (22.12 or newer) or Node.js 24, and Docker for MongoDB.
 
 ```bash
 git clone https://github.com/saurabhburnwal/whoknows.git
@@ -96,7 +96,7 @@ VS Code extension ─┘                      └──────> GitHub serv
 - **Risk is worked out, not stored,** so it is never out of date.
 - **Names ignore capital letters.** "Payments" and "payments" cannot both exist in one project, and the database enforces it.
 - **The "away" answer is worked out in the browser.** The page already has the list, so the answer is instant.
-- **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix does not make you an expert, so there is a minimum. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. If nobody reaches the limit, everyone who shares the top count is listed, because picking one of them would be a guess. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
+- **Someone counts as knowing a folder with 10% of its recent commits, or at least 5.** One small fix in a busy folder does not make you an expert, so there is a minimum. In a folder with ten commits or fewer, one commit is enough. We added "or 5" after Express's `lib` folder looked like one person's work: one person had 16 of the 100 commits and two others had 9 and 5. If nobody reaches the limit, everyone who shares the top count is listed, because picking one of them would be a guess. The rule can still be wrong. Someone who reviewed every change but committed nothing does not appear.
 - **Leave that causes no problem makes no alert.** An alert for every holiday would soon be ignored.
 - **Leave dates are stored as plain text,** such as `2026-12-28`, so a time zone can never move them to another day.
 - **An import shows a preview first.** Commits are only a hint, so a person checks them before anything is saved.
@@ -138,7 +138,7 @@ I built the API, the page, the GitHub import, the VS Code extension, the project
 | Task | How Code0 helped | What was checked outside Code0 | Result |
 |---|---|---|---|
 | **1. Data and API** | Wrote the model, routes, risk rule and first tests. Its Security Reviewer checked the input rules. | 17 real requests against MongoDB | Found that "Payments" and "payments" could both be saved. Code0 fixed it with a case-insensitive index. |
-| **2. GitHub import** | Wrote the GitHub service, the preview and tests with fake GitHub replies | Imports of real projects, compared with GitHub's own data | People matched. Real data also showed a headline that filled the screen and an import that used 18 requests. Now it uses 10 at most. |
+| **2. GitHub import** | Wrote the GitHub service, the preview and tests with fake GitHub replies | Imports of real projects, compared with GitHub's own data | People matched. Real data also showed a headline that filled the screen and an import that used 18 requests. Now it uses at most 10, plus one if the project was renamed. |
 | **3. VS Code extension** | Wrote the extension without any library | Ran it in a real VS Code window on three folders | Names matched `git log`. A folder without Git shows nothing, as planned. |
 | **4. Projects and several people away** | Wrote a plan with five tasks | All tests again with a real database, then three projects in the running app. Before I approved the plan, two parts were cut because the app did not need them: a data migration and a hidden import marker. | Less code to maintain. Email alerts now goes dark only when both Priya and Arjun are away. |
 | **5. Bug hunt** | Found 10 bugs and wrote a failing test before each fix. For example, a slow delete could hide its own error. | All tests with a real database, then imports of famous projects | All 10 fixes held. The imports showed two more problems: `facebook/react` failed because the project had moved, and Express's `lib` folder wrongly looked like one person's work. Code0 fixed both. |

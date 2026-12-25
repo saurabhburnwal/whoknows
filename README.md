@@ -6,7 +6,7 @@ WhoKnows shows which parts of your work only one person knows, before that perso
 
 **[Try it live](https://whoknows-lvdn.onrender.com)** (the free server sleeps, so the first visit can take a minute)
 
-![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported, and two people are picked as away](docs/demo.gif)
+![Priya is picked as away and the systems only she knows go dark. Then a GitHub project is imported and two people are picked as away. Last, the list across all projects is copied for a handover](docs/demo.gif)
 
 ## The problem
 

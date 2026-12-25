@@ -13,9 +13,9 @@ test('uses singular and plural verbs in selection order', () => {
 test('shortens people and systems independently while retaining the full sentence', () => {
   const people = ['Priya', 'Arjun', 'Meera', 'Lee'];
   const systems = ['Email alerts', 'Login', 'Payments'];
-  assert.equal(headline(people.slice(0, 3), []).subject, 'Priya, Arjun and 1 more');
+  assert.equal(headline(people.slice(0, 3), []).subject, 'Priya, Arjun and Meera');
   assert.deepEqual(headline(people, systems), {
-    subject: 'Priya, Arjun and 2 more', verb: 'are', text: 'nobody can fix Email alerts, Login or 1 more.',
+    subject: 'Priya, Arjun and 2 more', verb: 'are', text: 'nobody can fix Email alerts, Login or Payments.',
     full: 'If Priya, Arjun, Meera and Lee are away tomorrow, nobody can fix Email alerts, Login or Payments.',
   });
 });
@@ -28,7 +28,7 @@ test('keeps the original wording through two systems', () => {
 
 test('shows two names and keeps every name in the accessible version', () => {
   const names = ['Login', 'Payments', 'Search', 'Settings', 'Support', 'Tests'];
-  assert.equal(headlineResult(names.slice(0, 3)).text, 'nobody can fix Login, Payments or 1 more.');
+  assert.equal(headlineResult(names.slice(0, 4)).text, 'nobody can fix Login, Payments or 2 more.');
   assert.deepEqual(headlineResult(names), {
     text: 'nobody can fix Login, Payments or 4 more.',
     full: 'nobody can fix Login, Payments, Search, Settings, Support or Tests.',

@@ -3,7 +3,7 @@ const names = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
 export function headline(away, uncovered) {
   const verb = away.length > 1 ? 'are' : 'is';
-  const subject = away.length > 2
+  const subject = away.length > 3
     ? names.format([away[0], away[1], `${away.length - 2} more`])
     : names.format(away);
   const result = headlineResult(uncovered);
@@ -16,7 +16,7 @@ export function headline(away, uncovered) {
 export function headlineResult(uncovered) {
   if (!uncovered.length) return { text: 'everything is covered.' };
   const full = `nobody can fix ${alternatives.format(uncovered)}.`;
-  if (uncovered.length <= 2) return { text: full };
+  if (uncovered.length <= 3) return { text: full };
   const [first, second] = uncovered;
   return { text: `nobody can fix ${first}, ${second} or ${uncovered.length - 2} more.`, full };
 }

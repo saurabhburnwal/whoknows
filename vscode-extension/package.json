@@ -1,0 +1,34 @@
+{
+  "name": "whoknows",
+  "displayName": "WhoKnows",
+  "description": "See who knows the active folder from local Git history.",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "vscode": "^1.96.0" },
+  "type": "commonjs",
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "WhoKnows",
+      "properties": {
+        "whoknows.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:5000",
+          "description": "Base URL of the WhoKnows server used when saving a folder."
+        },
+        "whoknows.webUrl": {
+          "type": "string",
+          "default": "http://localhost:5173",
+          "description": "URL of the WhoKnows web app."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

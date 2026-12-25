@@ -1,0 +1,30 @@
+# WhoKnows for VS Code
+
+Open a saved file in a trusted Git project. The status bar warns when only one
+person knows its folder. Hover to see the full folder path and commit counts.
+
+WhoKnows reads the latest 100 local commits that touched the containing folder
+or its descendants. A file at the repository root covers the whole repository
+and is saved as `repo/.`. Bot names are ignored. A person qualifies with at
+least 10% of the remaining commits. If nobody qualifies, the top author is used.
+
+Click the status item to choose **Save to WhoKnows** or **Open WhoKnows**.
+Only Save sends folder data, consisting of the repository-relative system name,
+a description of the commit sample, and the qualifying author names. Open
+launches the web app. Local analysis works without a running server.
+
+## Run with F5
+
+1. Open the WhoKnows repository root in VS Code with Git on your PATH.
+2. Select **Run WhoKnows** in Run and Debug and press **F5**.
+3. In the Extension Development Host, open a tracked file such as `README.md`.
+
+No installation or build step is required. Run `node --test` in
+`vscode-extension/` to test the knowledge rule.
+
+## Settings
+
+| Setting | Default | Used for |
+| --- | --- | --- |
+| `whoknows.apiUrl` | `http://localhost:5000` | Server base URL for saving systems |
+| `whoknows.webUrl` | `http://localhost:5173` | Web app opened in the browser |

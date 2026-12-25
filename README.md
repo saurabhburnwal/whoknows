@@ -31,7 +31,7 @@ In day-to-day office work, people often realise that someone was critical to a m
 - **Pick who is away.** Choose one person or several. The headline tells you what nobody else can fix, and those cards stand out.
 - **See the risk every day.** High means only one person knows a system. Medium means there is no guide. Low means it is safe.
 - **See all projects at once.** One list shows only what nobody else can fix, with the people who hold the most risk first. "Copy handover list" gives you the list as text, ready to send.
-- **Light or dark.** The page follows your device. The button at the top switches it and remembers your choice.
+- **Light or dark.** The page starts light. The button at the top switches it and remembers your choice.
 - **Plan leave.** People add their own leave. The bell shows the manager an alert only when that leave leaves a gap, such as "Priya, 28–30 Dec: nobody can fix Login or Payments." Overlapping leave counts together. The alert appears without reloading, and as a browser notification if you allow it.
 - **Sign in to change things.** Everyone can look, and add a system. Editing, deleting and planning leave need an account. A member can change only their own leave, and only a manager can delete systems and projects. To try it, choose **Sign in**, then **Use the demo account**: one click, no password.
 - **Import from GitHub.** Enter any public project, such as `saurabhburnwal/Time2Travel`. WhoKnows reads its recent commits and shows which folders depend on one person, with each person's share of those commits. Each project gets its own tab.

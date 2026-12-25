@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: light-dark(#f4f6f8, #0b1220);
   --surface: light-dark(white, #111b2e);
   --card: light-dark(white, #16233b);
@@ -23,7 +23,6 @@
   overflow-wrap: anywhere;
 }
 
-[data-theme=light] { color-scheme: light; }
 [data-theme=dark] { color-scheme: dark; }
 
 * { box-sizing: border-box; }

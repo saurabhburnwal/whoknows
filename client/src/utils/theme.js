@@ -1,12 +1,11 @@
 const key = 'theme';
 
-// Storage can be blocked by the browser. The theme then follows the system.
+// Storage can be blocked by the browser. The page then starts light.
 export function savedTheme() {
   try {
-    const value = localStorage.getItem(key);
-    return value === 'dark' || value === 'light' ? value : null;
+    return localStorage.getItem(key) === 'dark' ? 'dark' : 'light';
   } catch {
-    return null;
+    return 'light';
   }
 }
 

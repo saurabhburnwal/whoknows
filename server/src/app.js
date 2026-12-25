@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
@@ -16,6 +17,11 @@ app.use('/api/health', healthRouter);
 app.use('/api/systems', systemsRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/import', importRouter);
+
+// The live site runs as one service, so the API also sends the built React page.
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(fileURLToPath(new URL('../../client/dist', import.meta.url))));
+}
 
 app.use(notFound);
 app.use(errorHandler);
